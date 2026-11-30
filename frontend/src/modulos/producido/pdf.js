@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { fecha, nombreMes, numero } from '../../compartido/utilidades/formato.js';
 import { NOMINA, OPERATIVOS } from './liquidacion.js';
+import { textoConductor } from './textos.js';
 
 // PDF del mes de una buseta, generado en el navegador (nada sale del celular):
 // encabezado, cifras principales, el resumen como en la planilla (o la
@@ -36,7 +37,7 @@ function lineasResumen(mes) {
     descuentos: [
       [`Empresa (${porciento(mes.porcentajeEmpresa)})`, r.empresa],
       [r.fondoFijo ? 'Fondo de reposición (fijo, paga arriendo)' : `Fondo de reposición (${porciento(mes.porcentajeReposicion)})`, r.reposicion],
-      ['Conductor (salario, prestaciones y seg. social)', r.conductor],
+      [textoConductor(mes), r.conductor],
       ['Peajes', r.peajes],
       ['Salidas', r.salidas],
       r.mantenimiento > 0 && ['Mantenimiento', r.mantenimiento],

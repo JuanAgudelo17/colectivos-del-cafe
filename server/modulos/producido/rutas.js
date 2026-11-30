@@ -15,6 +15,7 @@ import {
   gastoFijoEsquema,
   liquidacionEsquema,
   mesConsulta,
+  nominaEsquema,
   planillaEsquema,
   rutaEsquema,
 } from './esquemas.js';
@@ -23,12 +24,15 @@ import {
   borrarAjuste,
   borrarCierre,
   borrarDia,
+  borrarDiasDeNomina,
   borrarParametro,
   borrarPlanilla,
   crearAjuste,
   crearPlanilla,
+  diasDeNomina,
   guardarCierre,
   guardarDia,
+  guardarDiasDeNomina,
   guardarParametro,
   listarAjustes,
   listarDias,
@@ -83,6 +87,7 @@ router.get('/mio', autenticar, requiereRol('conductor'), async (req, res) => {
     // Mismo resumen que ve el admin (el componente del frontend lo muestra sin botones).
     resumen: completo.resumen,
     ajustes: completo.ajustes.map(({ id, tipo, descripcion, valor }) => ({ id, tipo, descripcion, valor })),
+    diasNomina: completo.diasNomina,
     porcentajeEmpresa: completo.porcentajeEmpresa,
     porcentajeReposicion: completo.porcentajeReposicion,
     valorRelevo: completo.valorRelevo,
@@ -176,14 +181,15 @@ async function verificarMesAbierto(db, busetaId, anio, mes) {
 // conciliación con la planilla (lo que da calcularResumen con esos días).
 async function armarMes(db, buseta, anio, mes) {
   const { desde, hasta } = rangoDelMes(anio, mes);
-  const [dias, ajustes, parametros, cierre] = await Promise.all([
+  const [dias, ajustes, parametros, cierre, diasNomina] = await Promise.all([
     listarDias(db, buseta.id, desde, hasta),
     listarAjustes(db, buseta.id, anio, mes),
     parametrosDelMes(db, hasta),
     obtenerCierre(db, buseta.id, anio, mes),
+    diasDeNomina(db, buseta.id, anio, mes),
   ]);
 
-  const planilla = calcularResumen({ dias, ajustes, parametros, buseta, mes });
+  const planilla = calcularResumen({ dias, ajustes, parametros, buseta, mes, diasNomina: diasNomina ?? undefined });
   const liquidacion = cierre?.origen === 'liquidacion' ? cierre.liquidacion : null;
 
   return {
@@ -203,6 +209,8 @@ async function armarMes(db, buseta, anio, mes) {
     mesTerminado: rangoDelMes(anio, mes).hasta < hoyBogota(),
     dias,
     ajustes,
+    // Días de nómina del conductor (de 30); null = mes completo.
+    diasNomina,
     valorRelevo: Number(parametros.valor_relevo ?? 0),
     porcentajeEmpresa: Number(parametros.porcentaje_empresa ?? 0),
     porcentajeReposicion: Number(parametros.porcentaje_reposicion ?? 0),
@@ -212,6 +220,18 @@ async function armarMes(db, buseta, anio, mes) {
     conciliacion: liquidacion && dias.length > 0 ? conciliar(planilla, liquidacion) : null,
   };
 }
+
+// ---- Nómina por días: la buseta trabajó solo parte del mes ----------------------
+// (antes de /:busetaId/:fecha). 30 días = mes completo (se quita la fila).
+router.put('/:busetaId/nomina', async (req, res) => {
+  const db = req.app.locals.db;
+  const buseta = await busetaDeRuta(req);
+  const { anio, mes, dias } = validar(nominaEsquema, req.body);
+  await verificarMesAbierto(db, buseta.id, anio, mes);
+  if (dias === 30) await borrarDiasDeNomina(db, buseta.id, anio, mes);
+  else await guardarDiasDeNomina(db, { busetaId: buseta.id, anio, mes, dias, creadoPor: req.usuario.id });
+  res.json(await armarMes(db, buseta, anio, mes));
+});
 
 // ---- Liquidación de la cooperativa: cierra el mes con sus valores --------------
 // (van antes de /:busetaId/:fecha para que "liquidacion" no se tome como fecha).
