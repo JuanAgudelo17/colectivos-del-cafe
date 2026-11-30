@@ -8,7 +8,9 @@ import { acumular, armarAnio } from './calculo.js';
 const PARAMETROS = {
   porcentaje_empresa: '0.2000',
   porcentaje_reposicion: '0.0100',
-  sueldo_conductor: '3066000.0000',
+  salario_conductor: '2200000.0000',
+  prestaciones_conductor: '469000.0000',
+  seguridad_social_conductor: '397000.0000',
   valor_relevo: '132000.0000',
   fondo_fijo_arriendo: '70000.0000',
 };

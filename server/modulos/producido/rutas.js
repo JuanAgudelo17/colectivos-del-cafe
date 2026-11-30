@@ -8,24 +8,37 @@ import { enviadorDesdeEntorno, notificar } from '../notificaciones/index.js';
 import { calcularResumen } from './calculo.js';
 import { conciliar } from './conciliacion.js';
 import { cierreDeLiquidacion, cierreDeResumen, netoDeLiquidacion, resumenDeCierre } from './liquidacion.js';
-import { ajusteEsquema, diaEsquema, liquidacionEsquema, mesConsulta, planillaEsquema, rutaEsquema } from './esquemas.js';
+import {
+  GASTOS_FIJOS,
+  ajusteEsquema,
+  diaEsquema,
+  gastoFijoEsquema,
+  liquidacionEsquema,
+  mesConsulta,
+  planillaEsquema,
+  rutaEsquema,
+} from './esquemas.js';
 import {
   actualizarRuta,
   borrarAjuste,
   borrarCierre,
   borrarDia,
+  borrarParametro,
   borrarPlanilla,
   crearAjuste,
   crearPlanilla,
   guardarCierre,
   guardarDia,
+  guardarParametro,
   listarAjustes,
   listarDias,
+  listarParametros,
   listarPlanillas,
   listarRutas,
   mesCerrado,
   obtenerAjuste,
   obtenerCierre,
+  obtenerParametro,
   obtenerPlanilla,
   parametrosDelMes,
   planillaPorConsecutivo,
@@ -99,6 +112,50 @@ router.put('/rutas/:id', async (req, res) => {
   const ruta = await actualizarRuta(req.app.locals.db, idDeRuta(req), datos);
   if (!ruta) throw noEncontrado('La ruta');
   res.json({ ruta });
+});
+
+// Gastos fijos (salario, prestaciones, seguridad social, relevo, fondo sin cupo,
+// seguro y porcentajes) con sus vigencias. Un cambio rige desde el mes que se
+// elija; los meses cerrados no cambian (guardan sus valores).
+const gastosFijos = async (db) =>
+  (await listarParametros(db)).filter((p) => p.clave in GASTOS_FIJOS);
+
+router.get('/gastos-fijos', async (req, res) => {
+  res.json({ gastos: await gastosFijos(req.app.locals.db) });
+});
+
+router.put('/gastos-fijos/:clave', async (req, res) => {
+  const { clave } = req.params;
+  const tipo = Object.hasOwn(GASTOS_FIJOS, clave) ? GASTOS_FIJOS[clave] : null;
+  if (!tipo) throw noEncontrado('El gasto fijo');
+  const { valor, anio, mes } = validar(gastoFijoEsquema, req.body);
+  if (tipo === 'pesos' && !Number.isInteger(valor)) {
+    throw new ErrorHttp(400, 'Revisa los datos del formulario', { valor: 'Sin decimales' });
+  }
+  if (tipo === 'porcentaje' && valor > 100) {
+    throw new ErrorHttp(400, 'Revisa los datos del formulario', { valor: 'No puede pasar de 100 %' });
+  }
+  const db = req.app.locals.db;
+  await guardarParametro(db, {
+    clave,
+    valor: tipo === 'porcentaje' ? Math.round(valor * 100) / 10_000 : valor,
+    vigenteDesde: rangoDelMes(anio, mes).desde,
+  });
+  res.json({ gastos: await gastosFijos(db) });
+});
+
+// Quita un cambio (vuelve a regir el anterior). El primero no se quita: sin él,
+// los meses de antes quedarían sin valor.
+router.delete('/gastos-fijos/:id', async (req, res) => {
+  const db = req.app.locals.db;
+  const parametro = await obtenerParametro(db, idDeRuta(req));
+  if (!parametro || !(parametro.clave in GASTOS_FIJOS)) throw noEncontrado('El gasto fijo');
+  const primero = (await listarParametros(db)).find((p) => p.clave === parametro.clave);
+  if (primero.id === parametro.id) {
+    throw new ErrorHttp(409, 'El primer valor no se puede quitar; cámbialo eligiendo ese mismo mes');
+  }
+  await borrarParametro(db, parametro.id);
+  res.json({ gastos: await gastosFijos(db) });
 });
 
 async function busetaDeRuta(req, param = 'busetaId') {

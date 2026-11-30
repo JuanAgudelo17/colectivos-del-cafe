@@ -15,6 +15,7 @@ import { CuadriculaMes } from './CuadriculaMes.jsx';
 import { DescargarPdf } from './DescargarPdf.jsx';
 import { DigitarPlanillas } from './DigitarPlanillas.jsx';
 import { FormularioLiquidacion } from './FormularioLiquidacion.jsx';
+import { GastosFijos } from './GastosFijos.jsx';
 import { ImprimirConstancias } from './ImprimirConstancias.jsx';
 import { LiquidacionCooperativa } from './LiquidacionCooperativa.jsx';
 import { PegarExcel } from './PegarExcel.jsx';
@@ -38,7 +39,7 @@ export function PaginaProducido() {
   const rutas = useDatos('/producido/rutas');
   const [busetaElegida, setBusetaElegida] = useState(() => delEnlace(parametros).busetaId);
   const [periodo, setPeriodo] = useState(() => delEnlace(parametros).periodo ?? mesActual());
-  const [dialogo, setDialogo] = useState(null); // { tipo: 'vueltas' | 'excel' | 'tarifas', ... }
+  const [dialogo, setDialogo] = useState(null); // { tipo: 'vueltas' | 'excel' | 'tarifas' | 'gastos', ... }
 
   const busetaId = busetaElegida ?? busetas?.[0]?.id ?? null;
   const ruta = busetaId ? `/producido?busetaId=${busetaId}&anio=${periodo.anio}&mes=${periodo.mes}` : null;
@@ -52,6 +53,11 @@ export function PaginaProducido() {
   const mes = actualizado.ruta === ruta ? actualizado.mes : coincide(consulta.datos) ? consulta.datos : null;
   const alActualizar = (nuevo) => setActualizado({ ruta, mes: nuevo });
   const cerrarDialogo = () => setDialogo(null);
+  // Al cambiar un gasto fijo, el mes abierto se vuelve a calcular.
+  const recalcular = () => {
+    setActualizado({ ruta: null, mes: null });
+    consulta.recargar();
+  };
 
   // Quita la liquidación de la cooperativa: el mes vuelve a quedar abierto.
   async function reabrir() {
@@ -96,6 +102,9 @@ export function PaginaProducido() {
             onClick={() => setDialogo({ tipo: 'tarifas' })}
           >
             Tarifas de rutas
+          </button>
+          <button type="button" className="boton-secundario-oscuro" onClick={() => setDialogo({ tipo: 'gastos' })}>
+            Gastos fijos
           </button>
           <button
             type="button"
@@ -228,6 +237,10 @@ export function PaginaProducido() {
 
       <Dialogo abierto={dialogo?.tipo === 'tarifas'} titulo="Tarifas de rutas" alCerrar={cerrarDialogo}>
         {rutas.datos && <TarifasRutas rutas={rutas.datos.rutas} alGuardar={rutas.recargar} />}
+      </Dialogo>
+
+      <Dialogo abierto={dialogo?.tipo === 'gastos'} titulo="Gastos fijos" alCerrar={cerrarDialogo}>
+        {dialogo?.tipo === 'gastos' && <GastosFijos periodo={periodo} alGuardar={recalcular} />}
       </Dialogo>
     </>
   );

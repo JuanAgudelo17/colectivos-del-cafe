@@ -883,3 +883,80 @@
   padding: 0;
   font-size: var(--texto-sm);
 }
+
+/* Gastos fijos: cada valor con su vigencia y el historial de cambios */
+.gastos-fijos-grupo {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.gastos-fijos-grupo:last-child {
+  border-bottom: none;
+}
+
+.gastos-fijos-grupo h3 {
+  margin: 0 0 4px;
+}
+
+.gasto-fijo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.gasto-fijo + .gasto-fijo {
+  border-top: 1px solid var(--linea);
+}
+
+.gasto-fijo-cabeza {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.gasto-fijo-cabeza small {
+  display: block;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.gasto-fijo-cabeza .numero {
+  font-weight: 600;
+  text-align: right;
+}
+
+.gasto-fijo-historial {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.gasto-fijo-historial li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3.5rem;
+  gap: 16px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.gasto-fijo-historial li span:first-child::first-letter {
+  text-transform: uppercase;
+}
+
+.gasto-fijo-historial .numero {
+  text-align: right;
+}
+
+.gastos-fijos-total {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--negro);
+}

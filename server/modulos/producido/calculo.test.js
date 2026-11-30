@@ -32,7 +32,9 @@ const PLANILLA_2033 = [
 const PARAMETROS = {
   porcentaje_empresa: '0.2000',
   porcentaje_reposicion: '0.0100',
-  sueldo_conductor: '3066000.0000',
+  salario_conductor: '2200000.0000',
+  prestaciones_conductor: '469000.0000',
+  seguridad_social_conductor: '397000.0000',
   valor_relevo: '132000.0000',
   fondo_fijo_arriendo: '70000.0000',
 };
@@ -173,4 +175,17 @@ test('sin valor de seguro contractual cargado, no descuenta nada', () => {
   const r = calcularResumen({ dias: PLANILLA_2033, parametros: PARAMETROS, buseta: CON_CUPO, mes: 3 });
   assert.equal(r.seguroContractual, 0);
   assert.equal(r.neto, 1_811_404);
+});
+
+test('la nómina suma salario, prestaciones y seguridad social (o el sueldo de antes)', () => {
+  const r = calcularResumen({ dias: PLANILLA_2033, parametros: PARAMETROS, buseta: CON_CUPO });
+  assert.deepEqual(
+    [r.salarioConductor, r.prestacionesConductor, r.seguridadSocialConductor, r.conductor],
+    [2_200_000, 469_000, 397_000, 3_066_000],
+  );
+  // Base sin la migración 016: solo el sueldo_conductor de antes.
+  const { salario_conductor, prestaciones_conductor, seguridad_social_conductor, ...antes } = PARAMETROS;
+  const viejo = calcularResumen({ dias: PLANILLA_2033, parametros: { ...antes, sueldo_conductor: '3066000.0000' }, buseta: CON_CUPO });
+  assert.equal(viejo.conductor, 3_066_000);
+  assert.equal(viejo.neto, r.neto);
 });

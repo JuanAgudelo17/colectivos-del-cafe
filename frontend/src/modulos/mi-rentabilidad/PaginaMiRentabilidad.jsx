@@ -250,7 +250,7 @@ function ComoSeCalcula({ tieneCupo }) {
           </li>
         )}
         <li>
-          <strong>Sueldo del conductor</strong> y los <strong>relevos</strong> (días en que trabaja un reemplazo).
+          <strong>Conductor</strong>: salario, prestaciones y seguridad social, y los <strong>relevos</strong> (días en que trabaja un reemplazo).
         </li>
         <li>
           <strong>Peajes, salidas y ACPM</strong> de cada día (incluido el ACPM a crédito en La Guaca).

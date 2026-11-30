@@ -36,6 +36,26 @@ export const rutaEsquema = z.object({
   salidaRegreso: pesos,
 });
 
+// Gastos fijos que el admin puede cambiar (claves de parametro). Los porcentajes
+// llegan de 0 a 100 y se guardan como fracción (20 → 0.2).
+export const GASTOS_FIJOS = {
+  salario_conductor: 'pesos',
+  prestaciones_conductor: 'pesos',
+  seguridad_social_conductor: 'pesos',
+  valor_relevo: 'pesos',
+  fondo_fijo_arriendo: 'pesos',
+  seguro_contractual: 'pesos',
+  porcentaje_empresa: 'porcentaje',
+  porcentaje_reposicion: 'porcentaje',
+};
+
+// Un cambio de gasto fijo: el valor nuevo y el mes desde el que rige.
+export const gastoFijoEsquema = z.object({
+  valor: z.coerce.number({ message: 'Valor inválido' }).min(0, 'No puede ser negativo'),
+  anio: z.coerce.number().int().min(2020).max(2100),
+  mes: z.coerce.number().int().min(1).max(12),
+});
+
 // Liquidación mensual de la cooperativa: total bruto, descuentos (vacío = 0) y el
 // neto a pagar del documento (se verifica que cuadre).
 export const liquidacionEsquema = z.object({
