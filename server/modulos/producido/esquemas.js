@@ -36,6 +36,13 @@ export const rutaEsquema = z.object({
   salidaRegreso: pesos,
 });
 
+// Días de nómina del conductor en un mes (de 30): 30 = mes completo.
+export const nominaEsquema = z.object({
+  anio: z.coerce.number().int().min(2020).max(2100),
+  mes: z.coerce.number().int().min(1).max(12),
+  dias: z.coerce.number({ message: 'Escribe los días' }).int('Sin decimales').min(0, 'Entre 0 y 30').max(30, 'Entre 0 y 30'),
+});
+
 // Gastos fijos que el admin puede cambiar (claves de parametro). Los porcentajes
 // llegan de 0 a 100 y se guardan como fracción (20 → 0.2).
 export const GASTOS_FIJOS = {

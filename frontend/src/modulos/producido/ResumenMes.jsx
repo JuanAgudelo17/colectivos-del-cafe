@@ -3,6 +3,7 @@ import { api } from '../../compartido/api.js';
 import { CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { numero } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { textoConductor } from './textos.js';
 
 const porciento = (v) => `${Math.round(v * 10000) / 100} %`;
 
@@ -28,7 +29,7 @@ export function ResumenMes({ mes, alActualizar, soloLectura = false }) {
       r.fondoFijo ? 'Fondo de reposición (fijo, paga arriendo)' : `Fondo de reposición (${porciento(mes.porcentajeReposicion)})`,
       r.reposicion,
     ],
-    ['Conductor (salario, prestaciones y seg. social)', r.conductor],
+    [textoConductor(mes), r.conductor],
     ['Peajes', r.peajes],
     ['Salidas', r.salidas],
     mantenimientoDias > 0 && ['Mantenimiento (días)', mantenimientoDias],
@@ -168,9 +169,14 @@ function NuevoAjuste({ mes, alActualizar }) {
             {boton}
           </button>
         ))}
+        <button type="button" className="boton-secundario-oscuro" onClick={() => setAbierto('nomina')}>
+          {mes.diasNomina != null ? `Nómina: ${mes.diasNomina} de 30 días` : 'Nómina por días'}
+        </button>
       </div>
     );
   }
+
+  if (abierto === 'nomina') return <NominaPorDias mes={mes} alActualizar={alActualizar} alCerrar={() => setAbierto(null)} />;
 
   return (
     <form className="formulario resumen-formulario" onSubmit={guardar} noValidate>
@@ -195,6 +201,57 @@ function NuevoAjuste({ mes, alActualizar }) {
         </button>
         <button type="submit" className="boton-principal" disabled={enviando || !datos.valor}>
           {enviando ? 'Guardando…' : 'Agregar'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// Cuando la buseta trabajó solo parte del mes (ej. empezó el 16): la nómina del
+// conductor se cobra por días, sobre un mes de 30 (15 días = la mitad).
+function NominaPorDias({ mes, alActualizar, alCerrar }) {
+  const [dias, setDias] = useState(String(mes.diasNomina ?? 30));
+  const { enviando, error, campos, enviar } = useEnvio();
+
+  async function guardar(e, valor = dias) {
+    e?.preventDefault();
+    const r = await enviar(() =>
+      api(`/producido/${mes.buseta.id}/nomina`, { method: 'PUT', cuerpo: { anio: mes.anio, mes: mes.mes, dias: valor } }),
+    );
+    if (r) {
+      alActualizar(r);
+      alCerrar();
+    }
+  }
+
+  return (
+    <form className="formulario resumen-formulario" onSubmit={guardar} noValidate>
+      <strong>Nómina por días</strong>
+      <p className="ayuda">
+        Si la buseta trabajó solo parte del mes, el salario, las prestaciones y la seguridad social se cobran por días
+        (el mes cuenta como de 30). Lo demás se cobra completo.
+      </p>
+      {error && !campos.dias && <p className="error">{error}</p>}
+      <CampoTexto
+        etiqueta="Días que se cobran (de 30)"
+        ayuda="Ej: si empezó el 16, son 15 días. 30 = mes completo."
+        inputMode="numeric"
+        valor={dias}
+        alCambiar={(v) => setDias(v.replace(/\D/g, '').slice(0, 2))}
+        error={campos.dias}
+        autoFocus
+      />
+      <div className="acciones">
+        <button type="button" className="boton-enlace" onClick={alCerrar}>
+          Cancelar
+        </button>
+        {mes.diasNomina != null && (
+          <button type="button" className="boton-enlace" disabled={enviando} onClick={() => guardar(null, 30)}>
+            Mes completo
+          </button>
+        )}
+        <button type="submit" className="boton-principal" disabled={enviando || dias === ''}>
+          {enviando ? 'Guardando…' : 'Guardar'}
         </button>
       </div>
     </form>

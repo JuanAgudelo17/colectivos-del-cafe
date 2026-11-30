@@ -6,6 +6,7 @@
 //   reposicion   = con cupo: bruto × porcentaje_reposicion
 //                  sin cupo (paga arriendo): fondo_fijo_arriendo
 //   conductor    = salario_conductor + prestaciones_conductor + seguridad_social_conductor
+//                  (× días de nómina ÷ 30 si la buseta trabajó solo parte del mes)
 //   acpm         = Σ ACPM que paga el conductor + Σ ACPM a crédito (La Guaca)
 //   mantenimiento= Σ mantenimiento diario + Σ ajustes de mantenimiento del mes
 //   arriendo     = tiene_cupo ? 0 : valor_arriendo
@@ -31,6 +32,9 @@ const sumarTipo = (ajustes, tipo) => sumar(
 
 const NOMINA = ['salario_conductor', 'prestaciones_conductor', 'seguridad_social_conductor'];
 
+// La nómina se cobra por días sobre un mes de 30 (15 días = la mitad).
+export const DIAS_NOMINA_MES = 30;
+
 // Meses en que se paga el seguro contractual (febrero a julio).
 export const MESES_SEGURO_CONTRACTUAL = [2, 3, 4, 5, 6, 7];
 
@@ -41,19 +45,22 @@ export const MESES_SEGURO_CONTRACTUAL = [2, 3, 4, 5, 6, 7];
  * @param {{tieneCupo: boolean, valorArriendo: number|null}} p.buseta
  * @param {Array<{tipo: 'bono'|'prestamo'|'mantenimiento', valor: number}>} [p.ajustes]
  * @param {number} p.mes  1-12 (para el seguro contractual)
+ * @param {number} [p.diasNomina]  días de nómina del conductor (de 30; 30 = mes completo)
  */
-export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes }) {
+export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes, diasNomina = DIAS_NOMINA_MES }) {
   const bruto = sumar(dias, 'ingreso');
   const diasRelevo = dias.filter((d) => d.relevo).length;
   const acpmConductor = sumar(dias, 'acpm');
   const acpmCredito = sumar(dias, 'acpmCredito');
   // Nómina del conductor, como en la liquidación de la cooperativa. Sin las
   // claves separadas (base sin la migración 016) vale el sueldo_conductor de antes.
+  // Si trabajó solo parte del mes, cada parte se cobra por días (de 30).
   const separada = NOMINA.some((clave) => parametros[clave] != null);
+  const porDias = (valor) => Math.round((aPesos(valor) * diasNomina) / DIAS_NOMINA_MES);
   const nomina = {
-    salarioConductor: aPesos(separada ? parametros.salario_conductor : parametros.sueldo_conductor),
-    prestacionesConductor: separada ? aPesos(parametros.prestaciones_conductor) : 0,
-    seguridadSocialConductor: separada ? aPesos(parametros.seguridad_social_conductor) : 0,
+    salarioConductor: porDias(separada ? parametros.salario_conductor : parametros.sueldo_conductor),
+    prestacionesConductor: separada ? porDias(parametros.prestaciones_conductor) : 0,
+    seguridadSocialConductor: separada ? porDias(parametros.seguridad_social_conductor) : 0,
   };
 
   const descuentos = {
@@ -82,6 +89,7 @@ export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes })
     acpmConductor,
     acpmCredito,
     ...nomina,
+    diasNomina,
     fondoFijo: !buseta.tieneCupo,
     diasTrabajados: dias.filter((d) => aPesos(d.ingreso) > 0).length,
     diasRelevo,
