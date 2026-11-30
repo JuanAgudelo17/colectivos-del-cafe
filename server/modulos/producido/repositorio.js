@@ -176,6 +176,37 @@ export async function actualizarRuta(db, id, r) {
   return rows[0] ?? null;
 }
 
+// ---- Gastos fijos (parámetros con vigencia) --------------------------------------
+// Cada cambio es una fila con el día desde el que rige; un mes usa la más reciente
+// hasta su último día (parametrosDelMes).
+
+const CAMPOS_PARAMETRO = `id, clave, valor::float AS valor, vigente_desde::text AS "vigenteDesde"`;
+
+export async function listarParametros(db) {
+  const { rows } = await db.query(`SELECT ${CAMPOS_PARAMETRO} FROM parametro ORDER BY clave, vigente_desde`);
+  return rows;
+}
+
+export async function obtenerParametro(db, id) {
+  const { rows } = await db.query(`SELECT ${CAMPOS_PARAMETRO} FROM parametro WHERE id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
+// Crea la vigencia o, si ya hay una desde ese mismo día, le cambia el valor.
+export async function guardarParametro(db, { clave, valor, vigenteDesde }) {
+  const { rows } = await db.query(
+    `INSERT INTO parametro (clave, valor, vigente_desde) VALUES ($1, $2, $3)
+     ON CONFLICT (clave, vigente_desde) DO UPDATE SET valor = EXCLUDED.valor
+     RETURNING ${CAMPOS_PARAMETRO}`,
+    [clave, valor, vigenteDesde],
+  );
+  return rows[0];
+}
+
+export async function borrarParametro(db, id) {
+  await db.query('DELETE FROM parametro WHERE id = $1', [id]);
+}
+
 // ---- Cierres del mes (por ahora, con la liquidación de la cooperativa) ---------
 
 const CAMPOS_CIERRE = `

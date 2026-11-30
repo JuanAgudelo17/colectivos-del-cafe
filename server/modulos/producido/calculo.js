@@ -5,7 +5,7 @@
 //   empresa      = bruto × porcentaje_empresa
 //   reposicion   = con cupo: bruto × porcentaje_reposicion
 //                  sin cupo (paga arriendo): fondo_fijo_arriendo
-//   conductor    = sueldo_conductor
+//   conductor    = salario_conductor + prestaciones_conductor + seguridad_social_conductor
 //   acpm         = Σ ACPM que paga el conductor + Σ ACPM a crédito (La Guaca)
 //   mantenimiento= Σ mantenimiento diario + Σ ajustes de mantenimiento del mes
 //   arriendo     = tiene_cupo ? 0 : valor_arriendo
@@ -29,6 +29,8 @@ const sumarTipo = (ajustes, tipo) => sumar(
   'valor',
 );
 
+const NOMINA = ['salario_conductor', 'prestaciones_conductor', 'seguridad_social_conductor'];
+
 // Meses en que se paga el seguro contractual (febrero a julio).
 export const MESES_SEGURO_CONTRACTUAL = [2, 3, 4, 5, 6, 7];
 
@@ -45,13 +47,21 @@ export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes })
   const diasRelevo = dias.filter((d) => d.relevo).length;
   const acpmConductor = sumar(dias, 'acpm');
   const acpmCredito = sumar(dias, 'acpmCredito');
+  // Nómina del conductor, como en la liquidación de la cooperativa. Sin las
+  // claves separadas (base sin la migración 016) vale el sueldo_conductor de antes.
+  const separada = NOMINA.some((clave) => parametros[clave] != null);
+  const nomina = {
+    salarioConductor: aPesos(separada ? parametros.salario_conductor : parametros.sueldo_conductor),
+    prestacionesConductor: separada ? aPesos(parametros.prestaciones_conductor) : 0,
+    seguridadSocialConductor: separada ? aPesos(parametros.seguridad_social_conductor) : 0,
+  };
 
   const descuentos = {
     empresa: porcentaje(bruto, parametros.porcentaje_empresa),
     reposicion: buseta.tieneCupo
       ? porcentaje(bruto, parametros.porcentaje_reposicion)
       : aPesos(parametros.fondo_fijo_arriendo),
-    conductor: aPesos(parametros.sueldo_conductor),
+    conductor: nomina.salarioConductor + nomina.prestacionesConductor + nomina.seguridadSocialConductor,
     peajes: sumar(dias, 'peajes'),
     salidas: sumar(dias, 'salidas'),
     acpm: acpmConductor + acpmCredito,
@@ -71,6 +81,7 @@ export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes })
     // Detalle del ACPM: lo que pagó el conductor y lo que se debe a la bomba a crédito.
     acpmConductor,
     acpmCredito,
+    ...nomina,
     fondoFijo: !buseta.tieneCupo,
     diasTrabajados: dias.filter((d) => aPesos(d.ingreso) > 0).length,
     diasRelevo,

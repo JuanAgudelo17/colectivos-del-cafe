@@ -51,14 +51,16 @@ test('carga los parámetros semilla', async () => {
     { clave: 'fondo_fijo_arriendo', valor: 70000 },
     { clave: 'porcentaje_empresa', valor: 0.2 },
     { clave: 'porcentaje_reposicion', valor: 0.01 },
-    { clave: 'sueldo_conductor', valor: 3066000 },
+    { clave: 'prestaciones_conductor', valor: 469000 },
+    { clave: 'salario_conductor', valor: 2200000 },
+    { clave: 'seguridad_social_conductor', valor: 397000 },
     { clave: 'valor_relevo', valor: 132000 },
   ]);
 });
 
 test('una sola vigencia por parámetro y fecha', async () => {
   await rechaza(
-    `INSERT INTO parametro (clave, valor, vigente_desde) VALUES ('sueldo_conductor', 1, '2026-01-01')`,
+    `INSERT INTO parametro (clave, valor, vigente_desde) VALUES ('salario_conductor', 1, '2026-01-01')`,
     [],
     '23505',
   );

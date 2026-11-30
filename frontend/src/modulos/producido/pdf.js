@@ -36,7 +36,7 @@ function lineasResumen(mes) {
     descuentos: [
       [`Empresa (${porciento(mes.porcentajeEmpresa)})`, r.empresa],
       [r.fondoFijo ? 'Fondo de reposición (fijo, paga arriendo)' : `Fondo de reposición (${porciento(mes.porcentajeReposicion)})`, r.reposicion],
-      ['Conductor', r.conductor],
+      ['Conductor (salario, prestaciones y seg. social)', r.conductor],
       ['Peajes', r.peajes],
       ['Salidas', r.salidas],
       r.mantenimiento > 0 && ['Mantenimiento', r.mantenimiento],
