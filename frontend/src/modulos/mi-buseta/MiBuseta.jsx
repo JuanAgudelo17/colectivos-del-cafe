@@ -2,9 +2,10 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../compartido/api.js';
 import { useSesion } from '../../compartido/sesion/contexto.js';
+import { Alerta } from '../../compartido/ui/Alerta.jsx';
 import { IconoEstado } from '../../compartido/ui/Iconos.jsx';
 import { IlustracionBuseta } from '../../compartido/ui/Ilustraciones.jsx';
-import { DOCUMENTOS } from '../../compartido/utilidades/documentos.js';
+import { DOCUMENTOS, cifraDocumento } from '../../compartido/utilidades/documentos.js';
 import { fecha, fechaLargaHoy, kilometros, mesActual, textoDocumento } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { FotoBuseta } from '../busetas/index.js';
@@ -88,15 +89,29 @@ function ConBuseta({ buseta }) {
   const nadaRegistrado = hoja?.estados.every((e) => e.estado === 'sin_registro');
 
   // Lo urgente primero: documentos vencidos, mantenimientos vencidos, y luego lo próximo.
+  const deDocumento = (gravedad) => (d) => ({
+    clave: `doc-${d.clave}`,
+    gravedad,
+    icono: 'documento',
+    titulo: d.nombre,
+    texto: d.documento.fecha ? `${d.documento.estado === 'vencido' ? 'Venció' : 'Vence'} el ${fecha(d.documento.fecha)}` : textoDocumento(d.documento),
+    ...cifraDocumento(d.documento),
+    a: '/conductor/documentos',
+  });
+  const deMantenimiento = (gravedad) => (m) => ({
+    clave: `mant-${m.tipo}`,
+    gravedad,
+    icono: 'herramienta',
+    titulo: m.nombre,
+    texto: textoEstado(m),
+    etiqueta: gravedad === 'critico' ? 'Ya toca' : 'Toca pronto',
+    a: '#mantenimiento',
+  });
   const atencion = [
-    ...vencidos.map((d) => ({ clave: d.clave, gravedad: 0, titulo: d.nombre, texto: textoDocumento(d.documento), a: 'documentos' })),
-    ...mantenimientos
-      .filter((m) => m.estado === 'vencido')
-      .map((m) => ({ clave: m.tipo, gravedad: 0, titulo: m.nombre, texto: textoEstado(m) })),
-    ...porVencer.map((d) => ({ clave: d.clave, gravedad: 1, titulo: d.nombre, texto: textoDocumento(d.documento), a: 'documentos' })),
-    ...mantenimientos
-      .filter((m) => m.estado !== 'vencido')
-      .map((m) => ({ clave: m.tipo, gravedad: 1, titulo: m.nombre, texto: textoEstado(m) })),
+    ...vencidos.map(deDocumento('critico')),
+    ...mantenimientos.filter((m) => m.estado === 'vencido').map(deMantenimiento('critico')),
+    ...porVencer.map(deDocumento('advertencia')),
+    ...mantenimientos.filter((m) => m.estado !== 'vencido').map(deMantenimiento('advertencia')),
   ];
 
   const estadoDocumentos = vencidos.length
@@ -183,14 +198,10 @@ function ConBuseta({ buseta }) {
       {atencion.length > 0 && (
         <section className="mi-buseta-atencion" aria-labelledby="titulo-atencion">
           <h2 id="titulo-atencion">Requiere atención</h2>
-          <ul>
-            {atencion.map((a) => (
-              <li key={`${a.a ?? 'mant'}-${a.clave}`} className={a.gravedad === 0 ? 'atencion-grave' : 'atencion-pronto'}>
-                <IconoEstado estado={a.gravedad === 0 ? 'vencido' : 'pronto'} tamano={18} />
-                <span>
-                  <strong>{a.titulo}</strong> · {a.texto}
-                </span>
-                {a.a === 'documentos' && <Link to="/conductor/documentos">Ver</Link>}
+          <ul className="alertas">
+            {atencion.map(({ clave, ...a }) => (
+              <li key={clave}>
+                <Alerta {...a} />
               </li>
             ))}
           </ul>

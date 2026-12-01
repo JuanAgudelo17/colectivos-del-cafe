@@ -138,3 +138,12 @@
   color: inherit;
   text-underline-offset: 3px;
 }
+
+/* Documentos de la flota: una fila por buseta, una columna por documento */
+.dashboard-documentos {
+  margin-top: 48px;
+}
+
+.tabla-documentos td {
+  white-space: nowrap;
+}

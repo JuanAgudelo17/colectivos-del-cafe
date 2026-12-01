@@ -142,38 +142,8 @@
   font-weight: 500;
 }
 
-.mi-buseta-atencion ul {
-  list-style: none;
-  display: grid;
-  gap: 8px;
-  margin: 0 0 8px;
-  padding: 0;
-}
-
-.mi-buseta-atencion li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: var(--radio);
-  font-size: var(--texto-sm);
-}
-
-.mi-buseta-atencion .atencion-grave {
-  background: var(--critico-fondo);
-  color: var(--critico-texto);
-}
-
-.mi-buseta-atencion .atencion-pronto {
-  background: var(--advertencia-fondo);
-  color: var(--advertencia-texto);
-}
-
-.mi-buseta-atencion li a {
-  color: inherit;
-  font-weight: 600;
-  text-underline-offset: 3px;
+.mi-buseta-atencion .alertas {
+  margin-bottom: 8px;
 }
 
 #mantenimiento {

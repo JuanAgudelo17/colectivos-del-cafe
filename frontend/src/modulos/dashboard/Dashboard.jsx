@@ -165,8 +165,7 @@ export function Dashboard() {
                   <tr>
                     <th>Buseta</th>
                     <th>Conductor</th>
-                    <th>SOAT</th>
-                    <th>Tecnomecánica</th>
+                    <th>Propietario</th>
                     <th>Mantenimiento</th>
                   </tr>
                 </thead>
@@ -179,11 +178,8 @@ export function Dashboard() {
                         </Link>
                       </td>
                       <td data-etiqueta="Conductor">{b.conductor?.nombre ?? <span className="sin-asignar">Sin asignar</span>}</td>
-                      <td data-etiqueta="SOAT">
-                        <EstadoDocumento documento={b.documentos.soat} compacto />
-                      </td>
-                      <td data-etiqueta="Tecnomecánica">
-                        <EstadoDocumento documento={b.documentos.tecnomecanica} compacto />
+                      <td data-etiqueta="Propietario">
+                        {b.propietario?.nombre ?? <span className="sin-asignar">Sin asignar</span>}
                       </td>
                       <td data-etiqueta="Mantenimiento">
                         {peorMantenimiento(b.id) && <EstadoMantenimiento estado={peorMantenimiento(b.id)} compacto />}
@@ -196,6 +192,44 @@ export function Dashboard() {
           )}
         </section>
       </div>
+
+      {busetas?.length > 0 && (
+        <section className="dashboard-documentos" aria-labelledby="titulo-documentos-flota">
+          <div className="seccion-encabezado">
+            <h2 id="titulo-documentos-flota">Documentos de la flota</h2>
+          </div>
+          <div className="tabla-contenedor">
+            <table className="tabla tabla-documentos">
+              <thead>
+                <tr>
+                  <th>Buseta</th>
+                  {DOCUMENTOS.map(({ clave, nombre }) => (
+                    <th key={clave}>{nombre}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {busetas
+                  .filter((b) => b.activo)
+                  .map((b) => (
+                    <tr key={b.id}>
+                      <td>
+                        <Link to={`busetas/${b.id}`}>
+                          <strong>{b.numeroInterno}</strong> · {b.placa}
+                        </Link>
+                      </td>
+                      {DOCUMENTOS.map(({ clave, nombre }) => (
+                        <td key={clave} data-etiqueta={nombre}>
+                          <EstadoDocumento documento={b.documentos[clave]} compacto />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </>
   );
 }
