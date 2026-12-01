@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fechaOpcional, pesos, texto, textoOpcional } from '../../compartido/http/validacion.js';
+import { fechaOpcional, id, pesos, texto, textoOpcional } from '../../compartido/http/validacion.js';
 
 const camposBuseta = {
   numeroInterno: texto(20),
@@ -16,6 +16,8 @@ const camposBuseta = {
   fechaPolizaRcc: fechaOpcional,
   fechaPolizaRce: fechaOpcional,
   fechaExtintor: fechaOpcional,
+  // El dueño (un usuario propietario). null = sin propietario; ausente = no cambia.
+  propietarioId: id.nullable().optional(),
 };
 
 // Sin cupo → arriendo obligatorio. Con cupo → el arriendo no aplica y se guarda null.

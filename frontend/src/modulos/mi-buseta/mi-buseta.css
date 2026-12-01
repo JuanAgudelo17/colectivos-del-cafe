@@ -214,3 +214,114 @@
     margin-bottom: 32px;
   }
 }
+
+/* ---- Propietario: todas sus busetas ---- */
+.mis-busetas {
+  margin-bottom: 40px;
+}
+
+.mis-busetas-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.mis-busetas-cabeza h2 {
+  margin: 0;
+  font-size: var(--texto-sub);
+  font-weight: 500;
+}
+
+.mis-busetas-cabeza .detalle {
+  margin: 0;
+}
+
+.mis-busetas-tabla {
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.mis-busetas-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-top: 1px solid var(--linea);
+  background: var(--blanco);
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+.mis-busetas-fila > :first-child {
+  text-align: left;
+}
+
+button.mis-busetas-fila {
+  cursor: pointer;
+}
+
+button.mis-busetas-fila:hover {
+  background: var(--niebla);
+}
+
+.mis-busetas-fila.elegida {
+  box-shadow: inset 0 0 0 2px var(--negro);
+}
+
+.mis-busetas-titulos {
+  border-top: 0;
+  background: var(--niebla);
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mis-busetas-total {
+  background: var(--negro);
+  color: var(--blanco);
+  font-weight: 600;
+}
+
+.mis-busetas-nombre strong {
+  margin-right: 6px;
+}
+
+.mis-busetas-fila .negativo {
+  color: var(--critico-texto);
+}
+
+@media (max-width: 640px) {
+  .mis-busetas-titulos {
+    display: none;
+  }
+
+  .mis-busetas-fila {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: left;
+  }
+
+  .mis-busetas-fila > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .mis-busetas-fila [data-titulo]::before {
+    content: attr(data-titulo);
+    display: block;
+    font-size: var(--texto-caption);
+    color: var(--pizarra);
+    font-weight: 400;
+  }
+
+  .mis-busetas-total [data-titulo]::before {
+    color: var(--ceniza);
+  }
+}

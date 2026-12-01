@@ -1,24 +1,32 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoPesos, CampoTexto, Interruptor } from '../../compartido/ui/Campos.jsx';
+import { CampoPesos, CampoSeleccion, CampoTexto, Interruptor } from '../../compartido/ui/Campos.jsx';
 import { DOCUMENTOS } from '../../compartido/utilidades/documentos.js';
+import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 
 export function FormularioBuseta({ inicial, alGuardar }) {
   const [buseta, setBuseta] = useState({
     ...inicial,
     modelo: inicial.modelo ?? '',
+    propietarioId: inicial.propietario?.id ?? null,
     ...Object.fromEntries(DOCUMENTOS.map(({ campo }) => [campo, inicial[campo] ?? ''])),
   });
   const { enviando, error, campos, enviar } = useEnvio();
   const cambiar = (campo) => (valor) => setBuseta((b) => ({ ...b, [campo]: valor }));
   const esNueva = !inicial.id;
 
+  // Propietarios activos (o el que ya tiene, aunque esté inactivo).
+  const usuarios = useDatos('/conductores').datos?.conductores;
+  const opcionesPropietario = (usuarios ?? [])
+    .filter((u) => u.rol === 'propietario' && (u.activo || u.id === inicial.propietario?.id))
+    .map((u) => ({ valor: u.id, texto: u.nombre }));
+
   async function guardar(evento) {
     evento.preventDefault();
-    const { numeroInterno, placa, modelo, tieneCupo, valorArriendo, activo } = buseta;
+    const { numeroInterno, placa, modelo, tieneCupo, valorArriendo, activo, propietarioId } = buseta;
     const fechas = Object.fromEntries(DOCUMENTOS.map(({ campo }) => [campo, buseta[campo]]));
-    const cuerpo = { numeroInterno, placa, modelo, tieneCupo, valorArriendo, ...fechas };
+    const cuerpo = { numeroInterno, placa, modelo, tieneCupo, valorArriendo, propietarioId, ...fechas };
     const ok = await enviar(() =>
       esNueva
         ? api('/busetas', { method: 'POST', cuerpo })
@@ -50,6 +58,15 @@ export function FormularioBuseta({ inicial, alGuardar }) {
         />
       </div>
       <CampoTexto etiqueta="Modelo" valor={buseta.modelo} alCambiar={cambiar('modelo')} error={campos.modelo} />
+      <CampoSeleccion
+        etiqueta="Propietario"
+        valor={buseta.propietarioId}
+        alCambiar={cambiar('propietarioId')}
+        opciones={opcionesPropietario}
+        vacio="Sin propietario"
+        error={campos.propietarioId}
+        ayuda="El dueño ve lo mismo que el conductor de esta buseta. Se crea en Usuarios."
+      />
 
       <Interruptor etiqueta="Tiene cupo" valor={buseta.tieneCupo} alCambiar={cambiar('tieneCupo')} />
       <p className="ayuda">

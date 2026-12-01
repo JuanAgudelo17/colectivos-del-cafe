@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { ErrorHttp } from '../../compartido/http/errores.js';
 import { validar } from '../../compartido/http/validacion.js';
-import { autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
+import { autenticar, requiereRol, usuarioDeSesion } from '../../compartido/seguridad/middleware.js';
 import { HASH_RELLENO, hashPassword, necesitaRehash, passwordNueva } from '../../compartido/seguridad/passwords.js';
 import { borrarCookieSesion, ponerCookieSesion } from '../../compartido/seguridad/sesion.js';
 import { limpiarFallos, minutosDeBloqueo, registrarFallo } from './intentos.js';
@@ -52,7 +52,9 @@ router.post('/login', async (req, res) => {
   await limpiarFallos(db, usuario);
   const { passwordHash: _, temporalVencida: __, sesionVersion, ...sesion } = encontrado;
   await ponerCookieSesion(res, sesion.id, sesionVersion);
-  res.json({ usuario: sesion });
+  // Lo mismo que /auth/yo (con las busetas del propietario).
+  const { sesionVersion: ___, ...completo } = (await usuarioDeSesion(db, sesion.id)) ?? { ...sesion };
+  res.json({ usuario: completo });
 });
 
 router.post('/logout', (req, res) => {

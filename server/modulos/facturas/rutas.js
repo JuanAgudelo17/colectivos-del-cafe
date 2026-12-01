@@ -9,14 +9,14 @@ import { consultaEsquema, facturaEsquema } from './esquemas.js';
 import { borrarFactura, cambiarImagen, crearFactura, listarFacturas, obtenerFactura } from './repositorio.js';
 
 const router = Router();
-router.use(autenticar, requiereRol('admin', 'conductor'));
+router.use(autenticar, requiereRol('admin', 'conductor', 'propietario'));
 
 export const BUCKET_FACTURAS = 'facturas';
 const DURACION_URL = 10 * 60; // segundos
 export const DIAS_EDICION = 7;
 
-// El admin maneja todas; el conductor, las de su buseta que él registró y
-// solo durante 7 días (después quedan como soporte y las corrige el admin).
+// El admin maneja todas; el conductor o el propietario, las de su buseta que él
+// registró y solo durante 7 días (después quedan como soporte y las corrige el admin).
 function puedeEditar(usuario, factura, ahora = new Date()) {
   if (usuario.rol === 'admin') return true;
   const edad = ahora - new Date(factura.creadoEn);
@@ -62,7 +62,7 @@ async function borrarArchivo(almacen, ruta) {
 router.get('/', async (req, res) => {
   const { anio, mes, busetaId: elegida } = validar(consultaEsquema, req.query);
   const { busetaId } = alcance(req.usuario);
-  if (req.usuario.rol === 'conductor' && !busetaId) return res.json({ facturas: [], total: 0, diasEdicion: DIAS_EDICION });
+  if (req.usuario.rol !== 'admin' && !busetaId) return res.json({ facturas: [], total: 0, diasEdicion: DIAS_EDICION });
 
   const { desde, hasta } = rangoDelMes(anio, mes);
   const facturas = (await listarFacturas(req.app.locals.db, { desde, hasta, busetaId: busetaId ?? elegida ?? null })).map(
@@ -76,7 +76,8 @@ router.post('/', async (req, res) => {
   const datos = validar(facturaEsquema, req.body);
   let busetaId;
   let conductorId;
-  if (req.usuario.rol === 'conductor') {
+  if (req.usuario.rol !== 'admin') {
+    // El conductor o el propietario: en la buseta suya (o la elegida), a su nombre.
     busetaId = req.usuario.busetaId;
     conductorId = req.usuario.id;
     if (!busetaId) throw new ErrorHttp(400, 'Todavía no tienes buseta asignada');

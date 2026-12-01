@@ -6,7 +6,7 @@ import { generarPassword, hashPassword } from '../../compartido/seguridad/passwo
 import { asignarPasswordTemporal, limpiarFallos } from '../auth/index.js';
 import { obtenerBuseta } from '../busetas/index.js';
 import { conductorCrear, conductorEditar } from './esquemas.js';
-import { actualizarConductor, crearConductor, listarConductores, obtenerConductor } from './repositorio.js';
+import { actualizarConductor, crearConductor, listarConductores, obtenerConductor, soltarBusetasDe } from './repositorio.js';
 
 const router = Router();
 router.use(autenticar, requiereRol('admin'));
@@ -52,6 +52,7 @@ router.put('/:id', async (req, res) => {
   const actual = await conductorDeRuta(req);
   const datos = validar(conductorEditar, req.body);
   if (datos.busetaId !== actual.busetaId) await validarBuseta(db, datos.busetaId);
+  if (actual.rol === 'propietario' && datos.rol !== 'propietario') await soltarBusetasDe(db, actual.id);
 
   res.json({ conductor: await actualizarConductor(db, actual.id, datos) });
 });

@@ -83,17 +83,50 @@ function textoMantenimiento({ estado, kmRestantes, dias }) {
  * @param {Array<{busetaId, dias, desde, hasta, producido}>} [p.producidoNuevo]  días cargados en las últimas 24 h
  * @param {{anio, mes, busetas: Array<{busetaId, numeroInterno}>}} [p.porCerrar]  mes anterior con producido sin cerrar
  */
+// Agrega la buseta a la dirección (antes del #): el propietario puede tener varias.
+function conBuseta(url, busetaId) {
+  const [ruta, ancla] = url.split('#');
+  const unir = ruta.includes('?') ? '&' : '?';
+  return `${ruta}${unir}buseta=${busetaId}${ancla ? `#${ancla}` : ''}`;
+}
+
 export function armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, producidoNuevo = [], porCerrar = null }) {
   const admins = usuarios.filter((u) => u.rol === 'admin');
   const conductorDe = (busetaId) => usuarios.find((u) => u.rol === 'conductor' && u.busetaId === busetaId);
+  const propietarioDe = (buseta) =>
+    buseta.propietario && usuarios.find((u) => u.rol === 'propietario' && u.id === buseta.propietario.id);
   const semana = lunesDe(hoy);
   const avisos = [];
 
-  // Arma el aviso para cada destinatario; `url` depende del rol.
-  const avisar = ({ buseta, clave, tipo, titulo, cuerpo, urlConductor, urlAdmin, soloConductor = false }) => {
+  // Arma el aviso para cada destinatario; `url` depende del rol. El propietario ve
+  // lo mismo que el conductor (con la buseta en la dirección, porque puede tener
+  // varias), salvo lo que es solo tarea del conductor (`paraPropietario: false`).
+  const avisar = ({
+    buseta,
+    clave,
+    tipo,
+    titulo,
+    tituloPropietario = titulo,
+    cuerpo,
+    urlConductor,
+    urlAdmin,
+    soloConductor = false,
+    paraPropietario = true,
+  }) => {
     const conductor = conductorDe(buseta.id);
     if (conductor && urlConductor) {
       avisos.push({ usuarioId: conductor.id, clave, tipo, titulo, cuerpo: cuerpo.conductor, url: urlConductor });
+    }
+    const propietario = paraPropietario && propietarioDe(buseta);
+    if (propietario && urlConductor) {
+      avisos.push({
+        usuarioId: propietario.id,
+        clave,
+        tipo,
+        titulo: tituloPropietario,
+        cuerpo: cuerpo.propietario ?? cuerpo.conductor,
+        url: conBuseta(urlConductor, buseta.id),
+      });
     }
     if (soloConductor) return;
     for (const admin of admins) {
@@ -161,6 +194,7 @@ export function armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, pro
         },
         urlConductor: '/conductor#mantenimiento',
         soloConductor: true,
+        paraPropietario: false,
       });
     }
 
@@ -176,6 +210,7 @@ export function armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, pro
         clave: `producido:${buseta.id}:${hoy}`,
         tipo: 'producido',
         titulo: cargado.dias === 1 ? 'Se cargó tu producido de 1 día' : `Se cargó tu producido de ${cargado.dias} días`,
+        tituloPropietario: `Se cargó el producido de ${etiqueta} (${cargado.dias} ${cargado.dias === 1 ? 'día' : 'días'})`,
         cuerpo: { conductor: `Producido ${rango}: ${pesos(cargado.producido)}. Mira el detalle y en qué se gastó.` },
         urlConductor: `/conductor/mi-producido?anio=${cargado.hasta.slice(0, 4)}&mes=${Number(cargado.hasta.slice(5, 7))}`,
         soloConductor: true,
@@ -192,6 +227,7 @@ export function armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, pro
         titulo: `Peajes Colpass por entregar: ${pesos(pendiente.total)}`,
         cuerpo: {
           conductor: 'Es la plata de los peajes que guardas para el propietario. Cuando la entregues, regístrala.',
+          propietario: `El conductor de ${etiqueta} tiene esa plata de peajes Colpass por entregarte.`,
           admin: `El conductor de ${etiqueta} tiene ${pesos(pendiente.total)} de peajes Colpass por entregar.`,
         },
         urlConductor: '/conductor/mi-producido/peajes',

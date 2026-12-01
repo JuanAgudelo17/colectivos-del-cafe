@@ -8,7 +8,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { FormularioConductor } from './FormularioConductor.jsx';
 
-const NUEVO = { usuario: '', nombre: '', cedula: '', telefono: '', busetaId: null, activo: true };
+const NUEVO = { usuario: '', nombre: '', cedula: '', telefono: '', busetaId: null, activo: true, rol: 'conductor' };
 
 export function PaginaConductores() {
   const { datos, error, cargando, recargar } = useDatos('/conductores');
@@ -39,16 +39,16 @@ export function PaginaConductores() {
     <>
       <div className="titulo-pagina">
         <div>
-          <h1>Conductores</h1>
-          <p className="subtitulo">Cuentas de acceso, datos de contacto y buseta asignada.</p>
+          <h1>Usuarios</h1>
+          <p className="subtitulo">Conductores y propietarios: cuentas de acceso, contacto y busetas.</p>
         </div>
         <button type="button" className="boton-principal" onClick={() => setEditando(NUEVO)}>
-          + Nuevo conductor
+          + Nuevo usuario
         </button>
       </div>
 
       <Pestanas
-        etiqueta="Filtrar conductores"
+        etiqueta="Filtrar usuarios"
         opciones={opcionesActivo(datos?.conductores)}
         valor={filtro}
         alCambiar={setFiltro}
@@ -68,8 +68,9 @@ export function PaginaConductores() {
         {conductores?.map((c) => (
           <li key={c.id} className={c.activo ? 'tarjeta item' : 'tarjeta item inactivo'}>
             <div className="item-principal">
-              {(!c.activo || pidieronRecuperar.has(c.id) || c.debeCambiarPassword) && (
+              {(c.rol === 'propietario' || !c.activo || pidieronRecuperar.has(c.id) || c.debeCambiarPassword) && (
                 <div className="etiquetas">
+                  {c.rol === 'propietario' && <span className="etiqueta etiqueta-oscura">Propietario</span>}
                   {!c.activo && <span className="etiqueta etiqueta-oscura">Inactivo</span>}
                   {pidieronRecuperar.has(c.id) && (
                     <span className="etiqueta etiqueta-alerta">🔑 Pidió recuperar contraseña</span>
@@ -81,9 +82,17 @@ export function PaginaConductores() {
               <p className="detalle">
                 Usuario <code>{c.usuario}</code>
               </p>
-              <p className="detalle">
-                Buseta: {c.busetaPlaca ? `${c.busetaNumeroInterno} · ${c.busetaPlaca}` : 'sin asignar'}
-              </p>
+              {c.rol === 'propietario' ? (
+                <p className="detalle">
+                  {c.busetasPropias.length === 0
+                    ? 'Sin busetas (se asignan en Busetas)'
+                    : `${c.busetasPropias.length === 1 ? 'Buseta' : 'Busetas'}: ${c.busetasPropias.map((b) => b.numeroInterno).join(', ')}`}
+                </p>
+              ) : (
+                <p className="detalle">
+                  Buseta: {c.busetaPlaca ? `${c.busetaNumeroInterno} · ${c.busetaPlaca}` : 'sin asignar'}
+                </p>
+              )}
               {c.telefono && <p className="detalle">Tel. {c.telefono}</p>}
             </div>
             <div className="item-acciones">
@@ -105,7 +114,7 @@ export function PaginaConductores() {
 
       <Dialogo
         abierto={editando !== null}
-        titulo={editando?.id ? 'Editar conductor' : 'Nuevo conductor'}
+        titulo={editando?.id ? `Editar ${editando.rol === 'propietario' ? 'propietario' : 'conductor'}` : 'Nuevo usuario'}
         alCerrar={() => setEditando(null)}
       >
         <FormularioConductor

@@ -73,6 +73,7 @@ export function PaginaBusetas() {
               </h3>
               <p className="detalle">{b.modelo ?? 'Sin modelo'}</p>
               <p className="detalle">Conductor: {b.conductor?.nombre ?? 'sin asignar'}</p>
+              {b.propietario && <p className="detalle">Propietario: {b.propietario.nombre}</p>}
               {!b.tieneCupo && <p className="detalle">Arriendo mensual: {pesos(b.valorArriendo)}</p>}
               <div className="documentos">
                 {DOCUMENTOS.map(({ clave, nombre }) => (

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { ErrorHttp, noEncontrado } from '../../compartido/http/errores.js';
 import { idDeRuta, validar } from '../../compartido/http/validacion.js';
 import { hoyBogota } from '../../compartido/fecha.js';
-import { alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
+import { ROLES_BUSETA, alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
 import { obtenerBuseta } from '../busetas/index.js';
 import { enviadorDesdeEntorno, notificar } from '../notificaciones/index.js';
 import { calcularResumen } from './calculo.js';
@@ -56,7 +56,7 @@ const router = Router();
 // Sus días (producido, peajes, salidas, ACPM propio y de La Guaca), los totales y
 // el resumen del mes de su buseta (en qué se gastó: 20 %, fondo, arriendo,
 // mantenimiento, préstamos, neto…). Todo de solo lectura.
-router.get('/mio', autenticar, requiereRol('conductor'), async (req, res) => {
+router.get('/mio', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) => {
   const db = req.app.locals.db;
   const { anio, mes } = validar(mesConsulta, req.query);
   const { busetaId, conductorId } = alcance(req.usuario);
@@ -312,18 +312,32 @@ router.post('/:busetaId/avisar', async (req, res) => {
   const dias = liquidacion
     ? 'Liquidación de la cooperativa'
     : `${resumen.diasTrabajados} ${resumen.diasTrabajados === 1 ? 'día' : 'días'}`;
+  // Al conductor y al propietario (si tiene), cada aviso nuevo (se puede volver a
+  // avisar si se corrige algo).
+  const aviso = {
+    clave: `producido-aviso:${buseta.id}:${anio}-${mes}:${Date.now()}`,
+    tipo: 'producido',
+    cuerpo: `${dias} · Producido ${enPesos(resumen.bruto)} · Total neto ${enPesos(resumen.neto)}`,
+  };
   const resultado = await notificar(
     db,
     [
       {
+        ...aviso,
         usuarioId: buseta.conductor.id,
-        // Cada aviso es nuevo (se puede volver a avisar si se corrige algo).
-        clave: `producido-aviso:${buseta.id}:${anio}-${mes}:${Date.now()}`,
-        tipo: 'producido',
         titulo: `Ya está tu producido de ${nombreDelMes(anio, mes)}`,
-        cuerpo: `${dias} · Producido ${enPesos(resumen.bruto)} · Total neto ${enPesos(resumen.neto)}`,
         url: `/conductor/mi-producido?anio=${anio}&mes=${mes}`,
       },
+      ...(buseta.propietario && buseta.propietario.id !== buseta.conductor.id
+        ? [
+            {
+              ...aviso,
+              usuarioId: buseta.propietario.id,
+              titulo: `Ya está el producido de ${nombreDelMes(anio, mes)} de la ${buseta.numeroInterno}`,
+              url: `/conductor/mi-producido?anio=${anio}&mes=${mes}&buseta=${buseta.id}`,
+            },
+          ]
+        : []),
     ],
     { enviador: (req.app.locals.enviador ??= enviadorDesdeEntorno()) },
   );

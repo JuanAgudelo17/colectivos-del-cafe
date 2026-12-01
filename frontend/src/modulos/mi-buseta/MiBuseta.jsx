@@ -10,6 +10,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { FotoBuseta } from '../busetas/index.js';
 import { PanelMantenimiento, requiereAtencion as mantenimientoRequiereAtencion, textoEstado } from '../mantenimiento/index.js';
 import { ResumenMiProducido } from '../mi-producido/index.js';
+import { MisBusetas } from './MisBusetas.jsx';
 import './mi-buseta.css';
 
 // Para verlo sin señal (en carretera): al abrir el inicio con internet se dejan
@@ -34,11 +35,14 @@ export function MiBuseta() {
   const { datos, error, cargando } = useDatos('/mi-buseta');
   const buseta = datos?.buseta;
   const primerNombre = usuario.nombre.split(' ')[0];
+  const esPropietario = usuario.rol === 'propietario';
 
+  // Solo el conductor guarda datos para verlos sin señal.
   useEffect(() => {
+    if (esPropietario) return;
     const espera = setTimeout(precargarSinConexion, 2000);
     return () => clearTimeout(espera);
-  }, []);
+  }, [esPropietario]);
 
   return (
     <>
@@ -46,9 +50,11 @@ export function MiBuseta() {
         <div>
           <p className="fecha-hoy">{fechaLargaHoy()}</p>
           <h1>Hola, {primerNombre}</h1>
-          <p className="subtitulo">Así está tu buseta hoy.</p>
+          <p className="subtitulo">{esPropietario ? 'Así están tus busetas hoy.' : 'Así está tu buseta hoy.'}</p>
         </div>
       </div>
+
+      {esPropietario && (usuario.busetas ?? []).length > 0 && <MisBusetas elegida={buseta?.id} />}
 
       {error && <p className="error">{error}</p>}
       {cargando && !datos && <p className="vacio">Cargando…</p>}
@@ -56,7 +62,7 @@ export function MiBuseta() {
       {datos && !buseta && (
         <section className="mi-buseta-tarjeta mi-buseta-sin">
           <div className="mi-buseta-datos">
-            <h2>Aún no tienes buseta asignada</h2>
+            <h2>{esPropietario ? 'Aún no tienes busetas asignadas' : 'Aún no tienes buseta asignada'}</h2>
             <p className="detalle">
               Cuando el administrador te asigne una, aquí vas a ver su información, sus documentos y llevar al día
               el kilometraje y los mantenimientos.

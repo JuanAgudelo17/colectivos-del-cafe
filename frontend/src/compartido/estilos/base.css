@@ -936,3 +936,50 @@ legend {
   font-weight: 500;
   text-underline-offset: 3px;
 }
+
+/* Tipo de usuario (conductor / propietario) como dos opciones grandes */
+.tipo-usuario {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tipo-usuario legend {
+  margin-bottom: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.tipo-usuario-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.tipo-usuario-opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tipo-usuario-opcion small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.tipo-usuario-opcion.activo {
+  border-color: var(--negro);
+  box-shadow: inset 0 0 0 1px var(--negro);
+}
+
+.tipo-usuario-opcion:has(input:focus-visible) {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}

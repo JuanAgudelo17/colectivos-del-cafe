@@ -24,7 +24,7 @@ import {
 } from './repositorio.js';
 
 const router = Router();
-router.use(autenticar, requiereRol('admin', 'conductor'));
+router.use(autenticar, requiereRol('admin', 'conductor', 'propietario'));
 
 const sinPermiso = () =>
   new ErrorHttp(403, `Solo puedes corregir o borrar lo que registraste en los últimos ${DIAS_EDICION} días`);

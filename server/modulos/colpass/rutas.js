@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { ErrorHttp, noEncontrado } from '../../compartido/http/errores.js';
 import { idDeRuta, validar } from '../../compartido/http/validacion.js';
 import { hoyBogota } from '../../compartido/fecha.js';
-import { alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
+import { ROLES_BUSETA, alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
 import { listarBusetas, obtenerBuseta } from '../busetas/index.js';
 import { activarEsquema, entregaEsquema, rangoConsulta } from './esquemas.js';
 import { estadoDeCuenta } from './cuenta.js';
@@ -123,7 +123,7 @@ async function miColpassObligatorio(req) {
   return mio;
 }
 
-router.get('/mio', soloConductor, async (req, res) => {
+router.get('/mio', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) => {
   const consulta = rango(req.query);
   const mio = await miColpass(req);
   if (!mio) return res.json({ colpass: null });

@@ -49,6 +49,8 @@ export function HojaDeVida() {
                 <dd>{buseta.modelo ?? 'Sin registrar'}</dd>
                 <dt>Conductor</dt>
                 <dd>{buseta.conductor?.nombre ?? 'Sin asignar'}</dd>
+                <dt>Propietario</dt>
+                <dd>{buseta.propietario?.nombre ?? 'Sin asignar'}</dd>
                 {!buseta.tieneCupo && (
                   <>
                     <dt>Arriendo mensual</dt>
