@@ -7,6 +7,13 @@ export const EVENTO_SESION_EXPIRADA = 'sesion-expirada';
 export const EVENTO_CONEXION = 'datos-sin-conexion';
 const CACHE_DATOS = 'el-producido-datos-v1'; // el mismo nombre que en sw.js
 let guardarSinConexion = false;
+let busetaElegida = null;
+
+// Propietario: la buseta que está viendo (va en cada consulta como X-Buseta; el
+// backend solo la acepta si es suya).
+export function elegirBusetaApi(id) {
+  busetaElegida = id;
+}
 
 // Solo para conductores: lo suyo queda guardado en el celular para verlo sin señal.
 export function configurarSinConexion(activo) {
@@ -33,6 +40,7 @@ export async function api(ruta, { cuerpo, headers, segundoPlano = false, ...opci
         'Content-Type': esArchivo ? cuerpo.type : 'application/json',
         ...(segundoPlano && { 'X-Segundo-Plano': '1' }),
         ...(guardarSinConexion && !opciones.method && { 'X-Sin-Conexion': '1' }),
+        ...(busetaElegida && { 'X-Buseta': String(busetaElegida) }),
         ...headers,
       },
       body: cuerpo === undefined || esArchivo ? cuerpo : JSON.stringify(cuerpo),

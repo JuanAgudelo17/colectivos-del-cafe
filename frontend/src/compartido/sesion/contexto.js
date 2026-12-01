@@ -10,5 +10,6 @@ export function useSesion() {
 // A dónde va el usuario al entrar. Con contraseña temporal, primero debe crear la suya.
 export function rutaInicio(usuario) {
   if (usuario?.debeCambiarPassword) return '/cambiar-password';
+  // El propietario usa las mismas páginas del conductor (con sus busetas).
   return usuario?.rol === 'admin' ? '/admin' : '/conductor';
 }

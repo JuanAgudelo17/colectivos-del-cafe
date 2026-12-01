@@ -44,7 +44,7 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route element={<RutaProtegida rol="conductor" />}>
+          <Route element={<RutaProtegida rol={['conductor', 'propietario']} />}>
             <Route path="/conductor" element={<Panel menu={menuConductor} base="/conductor" acciones={<Campana />} />}>
               {rutasDe(modulosConductor)}
             </Route>

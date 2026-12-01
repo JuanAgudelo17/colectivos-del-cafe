@@ -181,7 +181,7 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
             </table>
           </div>
         )}
-        {usuario.rol === 'conductor' && (
+        {usuario.rol !== 'admin' && (
           <p className="ayuda">
             Lo que registras lo puedes corregir o borrar durante {hoja.diasEdicion} días. Después, pídeselo al
             administrador.

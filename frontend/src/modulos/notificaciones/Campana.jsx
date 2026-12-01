@@ -27,6 +27,34 @@ function cuando(iso) {
   return relativo.format(Math.round(minutos / (60 * 24)), 'day');
 }
 
+// Icono de cada tipo de aviso.
+const ICONO = {
+  documento: 'documento',
+  mantenimiento: 'herramienta',
+  kilometraje: 'buseta',
+  colpass: 'peaje',
+  producido: 'dinero',
+  error: 'alerta',
+};
+
+// Hoy / Esta semana / Antes (hora del celular).
+function grupoDe(iso) {
+  const dias = (Date.now() - new Date(iso).getTime()) / 86_400_000;
+  const mismoDia = new Date(iso).toDateString() === new Date().toDateString();
+  if (mismoDia) return 'Hoy';
+  return dias < 7 ? 'Esta semana' : 'Antes';
+}
+
+function agrupar(avisos) {
+  const grupos = [];
+  for (const n of avisos) {
+    const titulo = grupoDe(n.creadaEn);
+    const grupo = grupos.find((g) => g.titulo === titulo) ?? grupos[grupos.push({ titulo, avisos: [] }) - 1];
+    grupo.avisos.push(n);
+  }
+  return grupos;
+}
+
 // Campanita del panel: cuántos avisos sin leer, la lista y activar las
 // notificaciones en este celular. Va en la barra lateral y en la barra del celular.
 export function Campana() {
@@ -83,29 +111,40 @@ export function Campana() {
           <p className="avisos-vacio">No tienes avisos. Aquí te llegarán los recordatorios de documentos, mantenimiento y más.</p>
         ) : (
           <>
-            <ul className="avisos-lista">
-              {datos.notificaciones.map((n) => (
-                <li key={n.id}>
-                  <button
-                    type="button"
-                    className={n.leidaEn ? 'aviso-item' : 'aviso-item aviso-nuevo'}
-                    onClick={() => abrirAviso(n)}
-                  >
-                    <strong>{n.titulo}</strong>
-                    <span>{n.cuerpo}</span>
-                    <small>
-                      {!n.leidaEn && <span className="aviso-punto" aria-label="Sin leer" />}
-                      {cuando(n.creadaEn)}
-                    </small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {noLeidas > 0 && (
-              <button type="button" className="boton-enlace avisos-leer-todas" onClick={leerTodas}>
-                Marcar todas como leídas
-              </button>
-            )}
+            <div className="avisos-cabeza">
+              <span>{noLeidas ? `${noLeidas} sin leer` : 'Todo leído'}</span>
+              {noLeidas > 0 && (
+                <button type="button" className="boton-enlace" onClick={leerTodas}>
+                  Marcar todo como leído
+                </button>
+              )}
+            </div>
+            {agrupar(datos.notificaciones).map((g) => (
+              <section key={g.titulo} className="avisos-grupo" aria-label={g.titulo}>
+                <h3>{g.titulo}</h3>
+                <ul className="avisos-lista">
+                  {g.avisos.map((n) => (
+                    <li key={n.id}>
+                      <button
+                        type="button"
+                        className={n.leidaEn ? 'aviso-item' : 'aviso-item aviso-nuevo'}
+                        onClick={() => abrirAviso(n)}
+                      >
+                        <span className={`aviso-icono aviso-icono-${n.tipo}`} aria-hidden="true">
+                          <Icono nombre={ICONO[n.tipo] ?? 'campana'} tamano={18} />
+                        </span>
+                        <span className="aviso-texto">
+                          <strong>{n.titulo}</strong>
+                          <span>{n.cuerpo}</span>
+                          <small>{cuando(n.creadaEn)}</small>
+                        </span>
+                        {!n.leidaEn && <span className="aviso-punto" aria-label="Sin leer" />}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </>
         )}
       </Dialogo>

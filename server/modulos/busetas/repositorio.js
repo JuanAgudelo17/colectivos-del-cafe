@@ -16,16 +16,20 @@ const SELECT_BUSETA = `
          d.fecha_poliza_rce        AS "fechaPolizaRce",
          d.fecha_extintor          AS "fechaExtintor",
          u.id                      AS "conductorId",
-         u.nombre                  AS "conductorNombre"
+         u.nombre                  AS "conductorNombre",
+         p.id                      AS "propietarioId",
+         p.nombre                  AS "propietarioNombre"
     FROM buseta b
     LEFT JOIN documento_buseta d ON d.buseta_id = b.id
     LEFT JOIN usuario u          ON u.buseta_id = b.id
+    LEFT JOIN usuario p          ON p.id = b.propietario_id
 `;
 
-function conDocumentos({ conductorId, conductorNombre, ...buseta }) {
+function conDocumentos({ conductorId, conductorNombre, propietarioId, propietarioNombre, ...buseta }) {
   return {
     ...buseta,
     conductor: conductorId ? { id: conductorId, nombre: conductorNombre } : null,
+    propietario: propietarioId ? { id: propietarioId, nombre: propietarioNombre } : null,
     documentos: Object.fromEntries(
       Object.entries(DOCUMENTOS).map(([clave, campo]) => [clave, estadoDocumento(buseta[campo])]),
     ),
@@ -55,15 +59,15 @@ const fechasDocumentos = (b) => [
 export async function crearBuseta(db, b) {
   const { rows } = await db.query(
     `WITH nueva AS (
-       INSERT INTO buseta (numero_interno, placa, modelo, tiene_cupo, valor_arriendo)
-       VALUES ($1, $2, $3, $4, $5)
+       INSERT INTO buseta (numero_interno, placa, modelo, tiene_cupo, valor_arriendo, propietario_id)
+       VALUES ($1, $2, $3, $4, $5, $12)
        RETURNING id
      )
      INSERT INTO documento_buseta (buseta_id, fecha_soat, fecha_tecnomecanica, fecha_tarjeta_operacion,
                                    fecha_poliza_rcc, fecha_poliza_rce, fecha_extintor)
      SELECT id, $6, $7, $8, $9, $10, $11 FROM nueva
      RETURNING buseta_id AS id`,
-    [b.numeroInterno, b.placa, b.modelo, b.tieneCupo, b.valorArriendo, ...fechasDocumentos(b)],
+    [b.numeroInterno, b.placa, b.modelo, b.tieneCupo, b.valorArriendo, ...fechasDocumentos(b), b.propietarioId ?? null],
   );
   return obtenerBuseta(db, rows[0].id);
 }
@@ -73,7 +77,9 @@ export async function actualizarBuseta(db, id, b) {
     `WITH editada AS (
        UPDATE buseta
           SET numero_interno = $2, placa = $3, modelo = $4,
-              tiene_cupo = $5, valor_arriendo = $6, activo = $7
+              tiene_cupo = $5, valor_arriendo = $6, activo = $7,
+              -- Sin propietarioId en lo enviado, se deja el que tenía.
+              propietario_id = CASE WHEN $14::boolean THEN $15::bigint ELSE propietario_id END
         WHERE id = $1
         RETURNING id
      )
@@ -88,7 +94,18 @@ export async function actualizarBuseta(db, id, b) {
            fecha_poliza_rce = EXCLUDED.fecha_poliza_rce,
            fecha_extintor = EXCLUDED.fecha_extintor
      RETURNING buseta_id AS id`,
-    [id, b.numeroInterno, b.placa, b.modelo, b.tieneCupo, b.valorArriendo, b.activo, ...fechasDocumentos(b)],
+    [
+      id,
+      b.numeroInterno,
+      b.placa,
+      b.modelo,
+      b.tieneCupo,
+      b.valorArriendo,
+      b.activo,
+      ...fechasDocumentos(b),
+      b.propietarioId !== undefined,
+      b.propietarioId ?? null,
+    ],
   );
   return rows[0] ? obtenerBuseta(db, id) : null;
 }
@@ -102,4 +119,10 @@ export async function cambiarFoto(db, id, fotoPath) {
     [id, fotoPath],
   );
   return rows[0]?.anterior ?? null;
+}
+
+// ¿Es un propietario activo? (para asignarlo a una buseta)
+export async function esPropietarioActivo(db, id) {
+  const { rows } = await db.query(`SELECT 1 FROM usuario WHERE id = $1 AND rol = 'propietario' AND activo`, [id]);
+  return rows.length > 0;
 }

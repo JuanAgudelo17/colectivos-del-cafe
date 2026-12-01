@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
+import { ROLES_BUSETA, alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
 import { obtenerBuseta, redirigirAFoto } from '../busetas/index.js';
 
 const router = Router();
-router.use(autenticar, requiereRol('conductor'));
+router.use(autenticar, requiereRol(...ROLES_BUSETA));
 
 // Nunca recibe un id: el alcance sale de la sesión, así nunca ve otra buseta.
 const miBuseta = (req) => {

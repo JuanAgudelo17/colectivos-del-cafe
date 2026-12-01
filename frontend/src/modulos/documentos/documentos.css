@@ -7,150 +7,302 @@
   white-space: nowrap;
 }
 
-/* ---- Resumen: cuántos hay en cada estado ---- */
-.doc-resumen {
-  list-style: none;
+/* ---- Cabecera: el próximo vencimiento y el resumen en anillo ---- */
+.doc-cabecera {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 24px;
-  padding: 0;
-}
-
-.doc-resumen li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 16px 18px;
-  background: var(--niebla);
-  border-radius: var(--radio);
-}
-
-.doc-resumen strong {
-  font-size: var(--titulo-sm);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.doc-resumen span {
-  font-size: var(--texto-sm);
-  color: var(--pizarra);
-}
-
-/* Los estados de documentos son la única excepción de color (siempre con icono y texto) */
-.doc-resumen .doc-resumen-vencido {
-  background: var(--critico-fondo);
-}
-
-.doc-resumen-vencido strong,
-.doc-resumen-vencido span {
-  color: var(--critico-texto);
-}
-
-.doc-resumen .doc-resumen-por_vencer {
-  background: var(--advertencia-fondo);
-}
-
-.doc-resumen-por_vencer strong,
-.doc-resumen-por_vencer span {
-  color: var(--advertencia-texto);
-}
-
-.doc-aviso {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
   margin-bottom: 24px;
 }
 
-/* ---- Lista de documentos, el más urgente primero ---- */
-.doc-lista {
-  list-style: none;
-  margin: 0 0 16px;
-  padding: 0;
-  border-top: 1px solid var(--negro);
-}
-
-.doc-item {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--linea);
-}
-
-.doc-icono {
-  display: inline-flex;
-  align-items: center;
+.doc-proximo {
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  gap: 6px;
+  padding: 28px;
   border-radius: var(--radio);
-  background: var(--niebla);
+  background: var(--negro);
+  color: var(--blanco);
 }
 
-.doc-item-vencido .doc-icono {
-  background: var(--critico-fondo);
-  color: var(--critico-texto);
-}
-
-.doc-item-por_vencer .doc-icono {
-  background: var(--advertencia-fondo);
-  color: var(--advertencia-texto);
-}
-
-.doc-texto h2 {
+.doc-proximo p {
   margin: 0;
-  font-size: var(--texto-sub);
+}
+
+.doc-proximo-rotulo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ceniza);
+}
+
+.doc-proximo-titulo {
+  font-size: var(--titulo-sm);
   font-weight: 500;
 }
 
-.doc-texto p {
-  margin: 2px 0 0;
+.doc-proximo-cifra {
+  font-size: var(--texto-sub);
+  color: var(--ceniza);
+}
+
+.doc-proximo-cifra strong {
+  display: block;
+  font-size: var(--display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--blanco);
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-proximo-detalle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+/* Vencido: el mismo cuadro negro, con el rótulo en el color de alerta */
+.doc-proximo-vencido .doc-proximo-rotulo {
+  color: #ff8a80;
+}
+
+.doc-anillo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.doc-anillo-grafica {
+  position: relative;
+  flex-shrink: 0;
+  width: 132px;
+  height: 132px;
+}
+
+.doc-anillo-grafica svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.doc-anillo-fondo,
+.doc-anillo-tramo {
+  fill: none;
+  stroke-width: 10;
+}
+
+.doc-anillo-fondo {
+  stroke: var(--niebla-oscura);
+}
+
+.doc-anillo-vigente {
+  stroke: var(--negro);
+}
+
+.doc-anillo-por_vencer {
+  stroke: #d99a1e;
+}
+
+.doc-anillo-vencido {
+  stroke: var(--critico-texto);
+}
+
+.doc-anillo-sin_fecha {
+  stroke: var(--ceniza);
+}
+
+.doc-anillo-centro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   font-size: var(--texto-sm);
   color: var(--pizarra);
 }
 
-.doc-vence {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+.doc-anillo-centro strong {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  color: var(--negro);
+  font-variant-numeric: tabular-nums;
 }
 
-.doc-vence-fecha {
+.doc-anillo-centro small {
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.doc-anillo-leyenda {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  font-size: var(--texto-sm);
+}
+
+.doc-anillo-leyenda li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--carbon);
+}
+
+.doc-anillo-leyenda strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-leyenda-por_vencer svg {
+  color: var(--advertencia-texto);
+}
+
+.doc-leyenda-vencido svg {
+  color: var(--critico-texto);
+}
+
+.doc-leyenda-sin_fecha {
+  color: var(--pizarra);
+}
+
+/* ---- Cada documento: tarjeta con su barra de vigencia ---- */
+.doc-tarjetas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.doc-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+
+.doc-tarjeta-cabeza {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.doc-tarjeta-cabeza h2 {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: 600;
+}
+
+.doc-tarjeta-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.doc-tarjeta-vencido .doc-tarjeta-icono {
+  background: var(--critico-fondo);
+  color: var(--critico-texto);
+}
+
+.doc-tarjeta-por_vencer .doc-tarjeta-icono {
+  background: var(--advertencia-fondo);
+  color: var(--advertencia-texto);
+}
+
+.doc-tarjeta-explicacion {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.doc-vigencia {
+  margin-top: auto;
+}
+
+.doc-vigencia p {
+  margin: 8px 0 0;
   font-size: var(--texto-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+
+.doc-vigencia-barra {
+  height: 6px;
+  border-radius: var(--pildora);
+  background: var(--niebla-oscura);
+  overflow: hidden;
+}
+
+.doc-vigencia-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--negro);
+}
+
+.doc-tarjeta-por_vencer .doc-vigencia-barra span {
+  background: #d99a1e;
+}
+
+.doc-tarjeta-vencido .doc-vigencia p {
+  color: var(--critico-texto);
+}
+
+.doc-vigencia-sin {
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ceniza);
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+@media (max-width: 900px) {
+  .doc-cabecera,
+  .doc-tarjetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
-  .doc-resumen {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+  .doc-proximo {
+    padding: 22px;
   }
 
-  .doc-resumen li {
-    padding: 12px 14px;
+  .doc-proximo-cifra strong {
+    font-size: var(--titulo);
   }
 
-  /* El icono a la izquierda; nombre arriba y la fecha con su estado abajo */
-  .doc-item {
-    grid-template-columns: 44px minmax(0, 1fr);
-    align-items: start;
+  .doc-anillo {
+    padding: 18px;
+    gap: 18px;
   }
 
-  .doc-icono {
-    grid-row: span 2;
+  .doc-anillo-grafica {
+    width: 112px;
+    height: 112px;
   }
 
-  .doc-vence {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 10px;
-  }
-
-  .doc-vence .documento {
-    white-space: normal;
+  .doc-tarjeta {
+    padding: 16px;
   }
 }

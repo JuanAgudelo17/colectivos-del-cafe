@@ -15,7 +15,7 @@ import {
 
 const router = Router();
 // Cada usuario solo ve y maneja sus propios avisos y suscripciones.
-router.use(autenticar, requiereRol('admin', 'conductor'));
+router.use(autenticar, requiereRol('admin', 'conductor', 'propietario'));
 
 // Las pruebas ponen uno falso en app.locals.enviador.
 const enviadorDe = (req) => (req.app.locals.enviador ??= enviadorDesdeEntorno());

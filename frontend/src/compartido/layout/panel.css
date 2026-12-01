@@ -308,3 +308,25 @@
     display: none;
   }
 }
+
+/* Propietario con varias busetas: cuál está viendo */
+.selector-buseta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 24px;
+}
+
+.selector-buseta span {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.selector-buseta select {
+  min-width: 0;
+  min-height: 40px;
+  font-weight: 600;
+}

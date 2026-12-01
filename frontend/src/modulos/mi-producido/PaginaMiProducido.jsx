@@ -5,7 +5,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useMesVigente } from '../../compartido/utilidades/useMesVigente.js';
 import { rutaMio, tieneDatos } from './mesMio.js';
 import { AvisoColpass } from '../colpass/index.js';
-import { DescargarPdf, LiquidacionCooperativa, ResumenMes } from '../producido/index.js';
+import { DescargarExcel, DescargarPdf, LiquidacionCooperativa, ResumenMes } from '../producido/index.js';
 import { GraficaDias } from './GraficaDias.jsx';
 import { ListaDias } from './ListaDias.jsx';
 import { NavegadorMes } from './NavegadorMes.jsx';
@@ -52,7 +52,10 @@ export function PaginaMiProducido() {
               {vigente.buseta.numeroInterno} · {vigente.buseta.placa}
             </span>
             {(vigente.dias.length > 0 || vigente.liquidacion) && (
-              <DescargarPdf mes={vigente} conductor={usuario.nombre} />
+              <>
+                <DescargarPdf mes={vigente} conductor={usuario.nombre} />
+                <DescargarExcel mes={vigente} />
+              </>
             )}
           </div>
         )}

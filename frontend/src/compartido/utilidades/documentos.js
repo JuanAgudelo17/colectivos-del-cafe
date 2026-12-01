@@ -10,3 +10,13 @@ export const DOCUMENTOS = [
 ];
 
 export const requiereAtencion = (documento) => documento.estado === 'vencido' || documento.estado === 'por_vencer';
+
+// Lo que se muestra en grande de un documento: días que faltan o que lleva vencido.
+export function cifraDocumento({ estado, dias }) {
+  if (estado === 'vencido') return { cifra: -dias, unidad: -dias === 1 ? 'día vencido' : 'días vencido' };
+  if (estado === 'por_vencer') {
+    if (dias === 0) return { cifra: 'Hoy', unidad: 'vence' };
+    return { cifra: dias, unidad: dias === 1 ? 'día' : 'días' };
+  }
+  return { cifra: null, unidad: null };
+}

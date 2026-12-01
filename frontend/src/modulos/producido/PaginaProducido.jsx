@@ -12,6 +12,7 @@ import { CalculoVueltas } from './CalculoVueltas.jsx';
 import { CierreMes } from './CierreMes.jsx';
 import { Conciliacion } from './Conciliacion.jsx';
 import { CuadriculaMes } from './CuadriculaMes.jsx';
+import { DescargarExcel } from './DescargarExcel.jsx';
 import { DescargarPdf } from './DescargarPdf.jsx';
 import { DigitarPlanillas } from './DigitarPlanillas.jsx';
 import { FormularioLiquidacion } from './FormularioLiquidacion.jsx';
@@ -115,6 +116,7 @@ export function PaginaProducido() {
             Liquidación de la cooperativa
           </button>
           <DescargarPdf mes={mes} />
+          <DescargarExcel mes={mes} />
           <ImprimirConstancias busetas={busetas ?? []} periodo={periodo} />
         </div>
       </div>

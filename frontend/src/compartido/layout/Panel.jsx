@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { busetaInicial, recordarBuseta } from '../sesion/busetaElegida.js';
 import { useSesion } from '../sesion/contexto.js';
 import { AvisoSinConexion } from '../ui/AvisoSinConexion.jsx';
 import { Icono } from '../ui/Iconos.jsx';
@@ -33,7 +34,7 @@ export function Panel({ menu, base, acciones = null }) {
   const navegar = useNavigate();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const cerrarMenu = () => setMenuAbierto(false);
-  const rol = usuario.rol === 'admin' ? 'Administración' : 'Conductor';
+  const rol = { admin: 'Administración', propietario: 'Propietario' }[usuario.rol] ?? 'Conductor';
   const iniciales = usuario.nombre
     .split(' ')
     .slice(0, 2)
@@ -44,8 +45,30 @@ export function Panel({ menu, base, acciones = null }) {
   // Flecha para volver (en la app instalada no hay botón de atrás del navegador).
   // Vuelve a la página anterior; si se entró directo (ej. desde un aviso), sube
   // a la sección de arriba (/admin/busetas/3 → /admin/busetas).
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash, key, search } = useLocation();
   const enInicio = pathname.replace(/\/$/, '') === base;
+
+  // Propietario: la buseta que está viendo. Todo lo de adentro se vuelve a cargar
+  // al cambiarla (el Outlet lleva su id como key).
+  const esPropietario = usuario.rol === 'propietario';
+  const [buseta, setBuseta] = useState(() => {
+    if (!esPropietario) return null;
+    const id = busetaInicial(usuario, search);
+    recordarBuseta(id);
+    return id;
+  });
+  function elegir(id) {
+    recordarBuseta(id);
+    setBuseta(id);
+  }
+  // Un aviso (o "Tus busetas") abre ?buseta=…: si es suya, pasa a esa. Se ajusta
+  // al cambiar la dirección, durante el render (sin efecto).
+  const [buscado, setBuscado] = useState(search);
+  if (esPropietario && search !== buscado) {
+    setBuscado(search);
+    const pedida = Number(new URLSearchParams(search).get('buseta'));
+    if (pedida && pedida !== buseta && (usuario.busetas ?? []).some((b) => b.id === pedida)) elegir(pedida);
+  }
   function volver() {
     cerrarMenu();
     // key 'default' = primera página que se abrió (no hay a dónde volver dentro de la app).
@@ -173,7 +196,19 @@ export function Panel({ menu, base, acciones = null }) {
             ‹ Atrás
           </button>
         )}
-        <Outlet />
+        {esPropietario && (usuario.busetas ?? []).length > 1 && (
+          <label className="selector-buseta">
+            <span>Buseta</span>
+            <select value={buseta ?? ''} onChange={(e) => elegir(Number(e.target.value))}>
+              {usuario.busetas.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.numeroInterno} · {b.placa}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <Outlet key={buseta ?? 'propia'} />
       </main>
     </div>
   );

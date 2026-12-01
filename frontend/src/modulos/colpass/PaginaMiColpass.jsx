@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { useSesion } from '../../compartido/sesion/contexto.js';
 import { fecha, hoyBogota, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { ConsultaPeajes, TotalPendiente } from './ConsultaPeajes.jsx';
@@ -16,6 +17,8 @@ export function PaginaMiColpass() {
   const [registrando, setRegistrando] = useState(false);
   const { datos, error, recargar } = useDatos(`/colpass/mio?desde=${rango.desde}&hasta=${rango.hasta}`);
   const hayPendiente = datos?.pendiente?.total > 0;
+  // El propietario solo consulta: las entregas las registra el conductor.
+  const esPropietario = useSesion().usuario.rol === 'propietario';
 
   return (
     <>
@@ -23,7 +26,9 @@ export function PaginaMiColpass() {
         <div>
           <h1>Peajes Colpass</h1>
           <p className="subtitulo">
-            La plata de los peajes que te da la empresa y guardas para el propietario, porque el Colpass los paga.
+            {esPropietario
+              ? 'La plata de los peajes que la empresa le da al conductor y él guarda para ti, porque el Colpass los paga.'
+              : 'La plata de los peajes que te da la empresa y guardas para el propietario, porque el Colpass los paga.'}
           </p>
         </div>
       </div>
@@ -34,12 +39,12 @@ export function PaginaMiColpass() {
 
       {datos?.colpass && (
         <>
-          <TotalPendiente detalle={datos} texto="Por entregar al propietario" />
+          <TotalPendiente detalle={datos} texto={esPropietario ? 'Por entregarte' : 'Por entregar al propietario'} />
 
           {/* En celular primero lo que ya entregó (y el botón para registrar), luego la consulta */}
           <div className="colpass-cuerpo colpass-cuerpo-conductor">
             <section aria-labelledby="titulo-entregas">
-              <h2 id="titulo-entregas">Lo que ya entregaste</h2>
+              <h2 id="titulo-entregas">{esPropietario ? 'Lo que ya te entregó' : 'Lo que ya entregaste'}</h2>
               {registrando ? (
                 <FormularioEntrega
                   ruta={`/colpass/mio/entregas?desde=${rango.desde}&hasta=${rango.hasta}`}
@@ -51,7 +56,8 @@ export function PaginaMiColpass() {
                   alCancelar={() => setRegistrando(false)}
                 />
               ) : (
-                hayPendiente && (
+                hayPendiente &&
+                !esPropietario && (
                   <button
                     type="button"
                     className="boton-principal colpass-registrar"

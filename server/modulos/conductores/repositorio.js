@@ -10,10 +10,16 @@ const SELECT_CONDUCTOR = `
          b.placa          AS "busetaPlaca",
          b.numero_interno AS "busetaNumeroInterno",
          u.debe_cambiar_password AS "debeCambiarPassword",
-         u.activo
+         u.activo,
+         u.rol,
+         COALESCE(
+           (SELECT json_agg(json_build_object('id', pb.id, 'numeroInterno', pb.numero_interno, 'placa', pb.placa)
+                            ORDER BY pb.numero_interno)
+              FROM buseta pb WHERE pb.propietario_id = u.id),
+           '[]'::json) AS "busetasPropias"
     FROM usuario u
     LEFT JOIN buseta b ON b.id = u.buseta_id
-   WHERE u.rol = 'conductor'
+   WHERE u.rol IN ('conductor', 'propietario')
 `;
 
 export async function listarConductores(db) {
@@ -31,20 +37,25 @@ export async function crearConductor(db, c, passwordHash) {
   const { rows } = await db.query(
     `INSERT INTO usuario (usuario, nombre, cedula, telefono, buseta_id, password_hash, rol,
                           debe_cambiar_password, password_temporal_hasta)
-     VALUES ($1, $2, $3, $4, $5, $6, 'conductor', TRUE, now() + make_interval(hours => $7))
+     VALUES ($1, $2, $3, $4, $5, $6, $8, TRUE, now() + make_interval(hours => $7))
      RETURNING id`,
-    [c.usuario, c.nombre, c.cedula, c.telefono, c.busetaId, passwordHash, HORAS_PASSWORD_TEMPORAL],
+    [c.usuario, c.nombre, c.cedula, c.telefono, c.busetaId, passwordHash, HORAS_PASSWORD_TEMPORAL, c.rol],
   );
   return obtenerConductor(db, rows[0].id);
+}
+
+// Al dejar de ser propietario, sus busetas quedan sin dueño.
+export async function soltarBusetasDe(db, id) {
+  await db.query('UPDATE buseta SET propietario_id = NULL WHERE propietario_id = $1', [id]);
 }
 
 export async function actualizarConductor(db, id, c) {
   const { rows } = await db.query(
     `UPDATE usuario
-        SET usuario = $2, nombre = $3, cedula = $4, telefono = $5, buseta_id = $6, activo = $7
-      WHERE id = $1 AND rol = 'conductor'
+        SET usuario = $2, nombre = $3, cedula = $4, telefono = $5, buseta_id = $6, activo = $7, rol = $8
+      WHERE id = $1 AND rol IN ('conductor', 'propietario')
       RETURNING id`,
-    [id, c.usuario, c.nombre, c.cedula, c.telefono, c.busetaId, c.activo],
+    [id, c.usuario, c.nombre, c.cedula, c.telefono, c.busetaId, c.activo, c.rol],
   );
   return rows[0] ? obtenerConductor(db, id) : null;
 }

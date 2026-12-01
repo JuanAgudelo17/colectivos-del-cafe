@@ -7,7 +7,7 @@ import { cierresDelMes, producidoPorBuseta, rangoDelMes } from '../producido/ind
 import { mesOpcional } from './esquemas.js';
 
 const router = Router();
-router.use(autenticar, requiereRol('admin', 'conductor'));
+router.use(autenticar, requiereRol('admin', 'conductor', 'propietario'));
 
 // Ranking del mes (por defecto el actual). Solo número, placa, producido y días:
 // a los conductores no se les muestra nada más de las otras busetas.
@@ -24,7 +24,10 @@ router.get('/', async (req, res) => {
   const de = new Map(producido.map((p) => [p.busetaId, p]));
   // Un mes cerrado con la liquidación de la cooperativa usa el bruto del documento.
   const cierreDe = new Map(cierres.map((c) => [c.busetaId, c]));
-  const { busetaId: propia } = alcance(req.usuario);
+  // Las propias: la del conductor o todas las del propietario.
+  const propias = new Set(
+    req.usuario.rol === 'propietario' ? req.usuario.busetas.map((b) => b.id) : [alcance(req.usuario).busetaId],
+  );
 
   const filas = busetas
     // Las desactivadas solo si trabajaron ese mes.
@@ -36,7 +39,7 @@ router.get('/', async (req, res) => {
       bruto: cierreDe.get(b.id)?.bruto ?? de.get(b.id)?.bruto ?? 0,
       diasTrabajados: de.get(b.id)?.diasTrabajados ?? 0,
       liquidacion: cierreDe.get(b.id)?.origen === 'liquidacion',
-      propia: req.usuario.rol === 'conductor' && b.id === propia,
+      propia: req.usuario.rol !== 'admin' && propias.has(b.id),
     }))
     .sort((a, b) => b.bruto - a.bruto || a.numeroInterno.localeCompare(b.numeroInterno, 'es', { numeric: true }));
 

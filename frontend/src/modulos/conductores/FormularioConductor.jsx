@@ -7,6 +7,7 @@ import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 export function FormularioConductor({ inicial, alGuardar }) {
   const [conductor, setConductor] = useState({
     ...inicial,
+    rol: inicial.rol ?? 'conductor',
     cedula: inicial.cedula ?? '',
     telefono: inicial.telefono ?? '',
   });
@@ -22,8 +23,8 @@ export function FormularioConductor({ inicial, alGuardar }) {
 
   async function guardar(evento) {
     evento.preventDefault();
-    const { usuario, nombre, cedula, telefono, busetaId, activo } = conductor;
-    const cuerpo = { usuario, nombre, cedula, telefono, busetaId };
+    const { usuario, nombre, cedula, telefono, busetaId, activo, rol } = conductor;
+    const cuerpo = { usuario, nombre, cedula, telefono, busetaId, rol };
     const resultado = await enviar(() =>
       esNuevo
         ? api('/conductores', { method: 'POST', cuerpo })
@@ -35,6 +36,26 @@ export function FormularioConductor({ inicial, alGuardar }) {
   return (
     <form className="formulario" onSubmit={guardar} noValidate>
       {error && <p className="error">{error}</p>}
+
+      <fieldset className="tipo-usuario">
+        <legend>Tipo de usuario</legend>
+        {[
+          ['conductor', 'Conductor', 'Maneja una buseta'],
+          ['propietario', 'Propietario', 'Dueño de una o varias busetas'],
+        ].map(([valor, texto, ayuda]) => (
+          <label key={valor} className={conductor.rol === valor ? 'tipo-usuario-opcion activo' : 'tipo-usuario-opcion'}>
+            <input
+              type="radio"
+              name="rol"
+              value={valor}
+              checked={conductor.rol === valor}
+              onChange={() => cambiar('rol')(valor)}
+            />
+            <strong>{texto}</strong>
+            <small>{ayuda}</small>
+          </label>
+        ))}
+      </fieldset>
 
       <CampoTexto
         etiqueta="Nombre completo"
@@ -68,14 +89,21 @@ export function FormularioConductor({ inicial, alGuardar }) {
           inputMode="tel"
         />
       </div>
-      <CampoSeleccion
-        etiqueta="Buseta asignada"
-        valor={conductor.busetaId}
-        alCambiar={cambiar('busetaId')}
-        opciones={opcionesBuseta}
-        vacio="Sin asignar"
-        error={campos.busetaId}
-      />
+      {conductor.rol === 'conductor' ? (
+        <CampoSeleccion
+          etiqueta="Buseta asignada"
+          valor={conductor.busetaId}
+          alCambiar={cambiar('busetaId')}
+          opciones={opcionesBuseta}
+          vacio="Sin asignar"
+          error={campos.busetaId}
+        />
+      ) : (
+        <p className="ayuda">
+          Las busetas del propietario se asignan en <strong>Busetas</strong> (campo “Propietario”). Ve lo mismo que el
+          conductor de cada una y puede registrar facturas.
+        </p>
+      )}
 
       {!esNuevo && (
         <Interruptor
