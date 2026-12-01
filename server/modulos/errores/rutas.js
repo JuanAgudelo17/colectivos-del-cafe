@@ -13,6 +13,11 @@ const router = Router();
 // Tope de errores distintos del navegador por día: por si alguien manda basura.
 const MAXIMO_NAVEGADOR_DIA = 100;
 
+// Errores que no son de la app sino de código que meten algunos navegadores de
+// celular (ej. HiBrowser de TECNO); el navegador ya los filtra, esto cubre las
+// versiones viejas de la app que sigan guardadas en algún celular.
+const AJENOS = [/WebViewJavascriptBridge/];
+
 const reporteEsquema = z.object({
   mensaje: z.string().trim().min(1).max(500),
   detalle: z.string().max(4000).optional(),
@@ -24,6 +29,7 @@ const reporteEsquema = z.object({
 router.post('/', async (req, res) => {
   const datos = validar(reporteEsquema, req.body);
   const db = req.app.locals.db;
+  if (AJENOS.some((r) => r.test(datos.mensaje))) return res.status(204).end();
   if ((await erroresNavegadorDelDia(db)) < MAXIMO_NAVEGADOR_DIA) {
     const token = leerCookie(req, COOKIE_SESION);
     const sesion = token && (await verificarToken(token).catch(() => null));

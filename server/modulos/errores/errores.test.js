@@ -98,6 +98,13 @@ test('el navegador reporta errores sin sesión; se valida lo que manda', async (
   assert.equal(cuerpo.pendientes, 2);
 });
 
+test('el error del navegador HiBrowser (WebViewJavascriptBridge) no se registra', async () => {
+  const antes = (await pedir('GET', '', admin)).cuerpo.errores.length;
+  const r = await pedir('POST', '', null, { mensaje: 'WebViewJavascriptBridge is not defined', ruta: '/login' });
+  assert.equal(r.status, 204);
+  assert.equal((await pedir('GET', '', admin)).cuerpo.errores.length, antes);
+});
+
 test('solo el admin ve los errores y los marca resueltos; si vuelve a pasar, se reabre', async () => {
   assert.equal((await pedir('GET', '', carlos)).status, 403);
   assert.equal((await pedir('GET', '', null)).status, 401);

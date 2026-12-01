@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CampoSeleccion } from '../../compartido/ui/Campos.jsx';
 import { deCada100, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
+import { DescargarExcel } from '../producido/index.js';
 import { DesgloseCostos } from './DesgloseCostos.jsx';
 import { GraficaMeses } from './GraficaMeses.jsx';
 import { diasConRegistro, mesLargo, porDia, porcentaje, promedio } from './utilidades.js';
@@ -26,6 +27,7 @@ export function PaginaRentabilidad() {
           <h1>Rentabilidad</h1>
           <p className="subtitulo">Cuánto deja cada buseta después de todos los descuentos.</p>
         </div>
+        {vigente?.busetas.length > 0 && <DescargarExcel anio={vigente} />}
       </div>
 
       <div className="rentabilidad-filtros">

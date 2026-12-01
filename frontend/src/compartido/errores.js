@@ -5,14 +5,20 @@
 
 const enviados = new Set();
 
-// Ruido que no es de la app: extensiones del navegador, avisos internos de Chrome.
-const IGNORAR = [/ResizeObserver loop/, /^Script error\.?$/, /extension:\/\//];
+// Ruido que no es de la app: extensiones del navegador, avisos internos de Chrome y
+// código que meten algunos navegadores de celular (ej. HiBrowser de TECNO busca su
+// puente WebViewJavascriptBridge).
+const IGNORAR = [/ResizeObserver loop/, /^Script error\.?$/, /extension:\/\//, /WebViewJavascriptBridge/];
+
+// Un error cuya pila solo trae código <anonymous> (sin ningún archivo de la app)
+// viene de un script que inyectó el navegador, no de la app.
+const soloAnonimo = (pila) => /<anonymous>/.test(pila) && !/\/assets\/|\.jsx?[:?]/.test(pila);
 
 export function reportarError(error, { detalle } = {}) {
   if (!import.meta.env.PROD) return;
   const mensaje = String(error?.message ?? error ?? '').slice(0, 500) || 'Error sin mensaje';
   const pila = [error?.stack, detalle].filter(Boolean).join('\n\n').slice(0, 4000);
-  if (IGNORAR.some((r) => r.test(mensaje) || r.test(pila))) return;
+  if (IGNORAR.some((r) => r.test(mensaje) || r.test(pila)) || soloAnonimo(pila)) return;
   // Sin señal, los errores de red no son de la app.
   if (!navigator.onLine) return;
   if (enviados.has(mensaje)) return;

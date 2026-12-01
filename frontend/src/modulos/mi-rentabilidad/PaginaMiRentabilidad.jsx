@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IconoEstado } from '../../compartido/ui/Iconos.jsx';
 import { CampoSeleccion } from '../../compartido/ui/Campos.jsx';
 import { deCada100, diasDelMes, hoyBogota, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
@@ -88,7 +89,14 @@ function Rentabilidad({ datos }) {
         </small>
       </section>
 
-      {enCurso && <EsteMes mes={enCurso} proyeccion={datos.proyeccion} corridos={diasCorridos(anio, enCurso.mes, mesActual)} />}
+      {enCurso && (
+        <EsteMes
+          mes={enCurso}
+          proyeccion={datos.proyeccion}
+          meta={datos.meta}
+          corridos={diasCorridos(anio, enCurso.mes, mesActual)}
+        />
+      )}
 
       <section aria-labelledby="titulo-claves">
         <h2 id="titulo-claves">Lo que más importa</h2>
@@ -142,7 +150,7 @@ function Rentabilidad({ datos }) {
 }
 
 // El mes en curso: cómo va hasta hoy y, si ya hay suficientes días, cómo cerraría.
-function EsteMes({ mes, proyeccion, corridos }) {
+function EsteMes({ mes, proyeccion, meta, corridos }) {
   return (
     <section className="mr-mes" aria-labelledby="titulo-este-mes">
       <h2 id="titulo-este-mes">{mesLargo(mes.mes)} va así</h2>
@@ -162,6 +170,7 @@ function EsteMes({ mes, proyeccion, corridos }) {
           </dd>
         </div>
       </dl>
+      {meta && <MetaDelDia meta={meta} />}
       {proyeccion ? (
         <p className="mr-proyeccion">
           Si sigue a este ritmo, cerraría el mes con un producido de <strong>{pesos(proyeccion.bruto)}</strong> y una
@@ -177,6 +186,34 @@ function EsteMes({ mes, proyeccion, corridos }) {
         </p>
       )}
     </section>
+  );
+}
+
+// Punto de equilibrio: cuánto hay que producir por día para cubrir todo el mes.
+function MetaDelDia({ meta }) {
+  const diferencia = meta.promedio - meta.meta;
+  const cubre = diferencia >= 0;
+  return (
+    <div className={cubre ? 'mr-meta' : 'mr-meta mr-meta-falta'}>
+      <div className="mr-meta-cifra">
+        <span>Meta del día</span>
+        <strong>{pesos(meta.meta)}</strong>
+      </div>
+      <p>
+        Es lo que hay que producir cada día trabajado para cubrir todos los gastos del mes (con unos{' '}
+        {meta.diasEsperados} días de trabajo). Vas en <strong>{pesos(meta.promedio)}</strong> por día:{' '}
+        {cubre ? (
+          <strong className="mr-meta-estado">
+            <IconoEstado estado="bien" /> {pesos(diferencia)} por encima
+          </strong>
+        ) : (
+          <strong className="mr-meta-estado">
+            <IconoEstado estado="advertencia" /> faltan {pesos(-diferencia)} por día
+          </strong>
+        )}
+        .
+      </p>
+    </div>
   );
 }
 

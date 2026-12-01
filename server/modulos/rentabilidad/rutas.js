@@ -6,7 +6,7 @@ import { listarBusetas } from '../busetas/index.js';
 import { datosDelAnio, parametrosDelMes, primerAnio, rangoDelMes } from '../producido/index.js';
 import { armarAnio } from './calculo.js';
 import { anioConsulta } from './esquemas.js';
-import { proyectarMes } from './proyeccion.js';
+import { metaDiaria, proyectarMes } from './proyeccion.js';
 
 const router = Router();
 
@@ -51,13 +51,14 @@ router.get('/mia', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) =>
 
   // Proyección del cierre solo para el mes en curso.
   const enCurso = suya.meses.find((m) => m.enCurso);
-  const proyeccion =
-    enCurso &&
-    proyectarMes(enCurso, {
-      diasDelMes: rangoDelMes(anio, enCurso.mes).ultimoDia,
-      diaDeHoy: Number(hoyBogota().slice(8)),
-      tieneCupo: suya.buseta.tieneCupo,
-    });
+  const ritmo = enCurso && {
+    diasDelMes: rangoDelMes(anio, enCurso.mes).ultimoDia,
+    diaDeHoy: Number(hoyBogota().slice(8)),
+    tieneCupo: suya.buseta.tieneCupo,
+  };
+  const proyeccion = enCurso && proyectarMes(enCurso, ritmo);
+  // Meta del día (punto de equilibrio), solo si el mes en curso no está cerrado.
+  const meta = enCurso && !enCurso.deLiquidacion ? metaDiaria(enCurso, ritmo) : null;
 
   res.json({
     anio,
@@ -68,6 +69,7 @@ router.get('/mia', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) =>
     meses: suya.meses,
     total: suya.total,
     proyeccion: proyeccion ?? null,
+    meta: meta ?? null,
   });
 });
 

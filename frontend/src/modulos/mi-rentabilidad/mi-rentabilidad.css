@@ -247,3 +247,57 @@
     text-align: left;
   }
 }
+
+/* ---- Meta del día (punto de equilibrio) ---- */
+.mr-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.mr-meta p {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--carbon);
+}
+
+.mr-meta-cifra {
+  display: flex;
+  flex-direction: column;
+}
+
+.mr-meta-cifra span {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
+
+.mr-meta-cifra strong {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-meta-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--bien-texto);
+}
+
+.mr-meta-falta .mr-meta-estado {
+  color: var(--advertencia-texto);
+}
+
+@media (max-width: 640px) {
+  .mr-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -39,3 +39,32 @@ export function proyectarMes(resumen, { diasDelMes, diaDeHoy, tieneCupo }) {
   const costos = Math.round(variables * factor) + fijos;
   return { bruto, costos, neto: bruto - costos, diasTranscurridos: diaDeHoy, diasDelMes };
 }
+
+// Meta del día: cuánto tiene que producir la buseta por día trabajado para cubrir
+// todos los gastos del mes (punto de equilibrio). Función pura.
+//
+//   lo que se va en porcentaje (20 % y, con cupo, el fondo) sale de cada peso
+//   producido; peajes, salidas, ACPM y relevos, por día trabajado (el promedio del
+//   mes); lo fijo (nómina, arriendo, fondo fijo, seguro, mantenimiento, bonos y
+//   préstamos) se reparte en los días que se espera trabajar al ritmo de hoy.
+//   meta = (fijos ÷ días esperados + variables por día) ÷ (1 − porcentaje)
+//
+// Se redondea hacia arriba a miles. null si todavía no hay días trabajados.
+export function metaDiaria(resumen, { diasDelMes, diaDeHoy, tieneCupo }) {
+  const trabajados = resumen.diasTrabajados;
+  if (!trabajados || resumen.bruto <= 0) return null;
+  const porcentaje = (resumen.empresa + (tieneCupo ? resumen.reposicion : 0)) / resumen.bruto;
+  const variablesPorDia = (resumen.peajes + resumen.salidas + resumen.acpm + resumen.relevo) / trabajados;
+  const fijos =
+    resumen.conductor +
+    resumen.arriendo +
+    (tieneCupo ? 0 : resumen.reposicion) +
+    resumen.seguroContractual +
+    resumen.mantenimiento +
+    resumen.bono +
+    resumen.prestamos;
+  const transcurridos = Math.min(Math.max(diaDeHoy, 1), diasDelMes);
+  const diasEsperados = Math.max(trabajados, Math.round((trabajados * diasDelMes) / transcurridos));
+  const meta = Math.ceil((fijos / diasEsperados + variablesPorDia) / (1 - porcentaje) / 1000) * 1000;
+  return { meta, promedio: Math.round(resumen.bruto / trabajados), diasEsperados };
+}
