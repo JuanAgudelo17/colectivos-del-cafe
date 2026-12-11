@@ -12,9 +12,13 @@ const clave = (m) => `${m.anio}-${m.mes}`;
 // Lo que se hace con un mes de la mensualidad: registrar el pago (de ese mes y de
 // los otros que se deban, de una vez), quitar un pago, o marcar que ese mes no se
 // cobra (o que sí).
-export function DialogoMes({ buseta, mes, alListo }) {
+// `todoLoVencido`: desde "Registrar pago" llegan marcados todos los meses vencidos.
+export function DialogoMes({ buseta, mes, alListo, todoLoVencido = false }) {
   const porPagar = buseta.estado.meses.filter((m) => m.estado === 'vencida' || m.estado === 'pendiente');
-  const [elegidos, setElegidos] = useState(() => new Set([clave(mes)]));
+  const [elegidos, setElegidos] = useState(() => {
+    const vencidos = todoLoVencido ? porPagar.filter((m) => m.estado === 'vencida').map(clave) : [];
+    return new Set([clave(mes), ...vencidos]);
+  });
   const [dia, setDia] = useState(hoyBogota());
   const { enviando, error, enviar } = useEnvio();
   const total = porPagar.filter((m) => elegidos.has(clave(m))).reduce((t, m) => t + m.valor, 0);

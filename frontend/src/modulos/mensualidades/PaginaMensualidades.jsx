@@ -30,10 +30,23 @@ export function PaginaMensualidades() {
 
   const [mesAbierto, setMesAbierto] = useState(null); // { buseta, mes }
 
-  const conMensualidad = datos?.busetas.filter((b) => b.estado) ?? [];
+  const [vista, setVista] = useState('todas');
+  const visto = (b) => (b.estado.mesesVencidos > 0 ? 'vencida' : b.estado.actual.estado);
+  // Lo que se debe primero (la deuda más grande arriba), luego por pagar y al día.
+  const ORDEN = { vencida: 0, pendiente: 1, libre: 2, pagada: 3 };
+  const conMensualidad = (datos?.busetas.filter((b) => b.estado) ?? []).sort(
+    (a, b) => ORDEN[visto(a)] - ORDEN[visto(b)] || b.estado.deuda - a.estado.deuda,
+  );
   const sinConfigurar = datos?.busetas.filter((b) => !b.estado) ?? [];
   const deuda = conMensualidad.reduce((t, b) => t + b.estado.deuda, 0);
-  const alDia = conMensualidad.filter((b) => b.estado.mesesVencidos === 0).length;
+  const deben = conMensualidad.filter((b) => b.estado.mesesVencidos > 0);
+  const alDia = conMensualidad.length - deben.length;
+  const lista =
+    vista === 'deben'
+      ? deben
+      : vista === 'aldia'
+        ? conMensualidad.filter((b) => !b.estado.mesesVencidos)
+        : conMensualidad;
 
   return (
     <>
@@ -41,7 +54,8 @@ export function PaginaMensualidades() {
         <div>
           <h1>Mensualidades</h1>
           <p className="subtitulo">
-            Quién paga cada buseta, cuánto y qué meses debe. Toca un mes para registrar pagos (uno o varios) o marcar que no se cobra.
+            Quién debe, cuánto y desde cuándo. Toca un mes o “Registrar pago” para pagar uno o varios meses, o marcar
+            que no se cobra. El valor general se cambia en Producido → Gastos fijos.
           </p>
         </div>
       </div>
@@ -50,65 +64,112 @@ export function PaginaMensualidades() {
       {cargando && !datos && <Esqueleto />}
 
       {datos && (
-        <dl className="mens-resumen">
-          <div>
-            <dt>Valor general</dt>
-            <dd>{pesos(datos.general)}</dd>
-            <small>Se cambia en Producido → Gastos fijos</small>
+        <dl className="mz-resumen">
+          <div className={deuda > 0 ? 'mz-resumen-deuda' : undefined}>
+            <dt>Por cobrar</dt>
+            <dd>{pesos(deuda)}</dd>
           </div>
           <div>
             <dt>Al día</dt>
             <dd>
-              {alDia} de {conMensualidad.length}
+              {alDia}
+              <small> de {conMensualidad.length}</small>
             </dd>
           </div>
           <div>
-            <dt>Por cobrar (vencido)</dt>
-            <dd>{pesos(deuda)}</dd>
+            <dt>Valor general</dt>
+            <dd>{pesos(datos.general)}</dd>
           </div>
         </dl>
       )}
 
       {conMensualidad.length > 0 && (
-        <ul className="mens-lista">
-          {conMensualidad.map((b) => {
-            const { estado, config } = b;
-            const quien = config.paga === 'propietario' ? b.propietario : b.conductor;
-            const visto = estado.mesesVencidos > 0 ? 'vencida' : estado.actual.estado;
-            return (
-              <li key={b.id} className={`mens-fila mens-fila-${visto}`}>
-                <div className="mens-buseta">
-                  <strong>{b.numeroInterno}</strong> <span>{b.placa}</span>
-                  <small>
-                    Paga {config.paga === 'propietario' ? 'el propietario' : 'el conductor'}
-                    {quien ? ` · ${quien.nombre}` : ' (sin asignar)'}
-                  </small>
-                </div>
-                <div className="mens-valor">
-                  <strong>{pesos(estado.actual.valor)}</strong>
-                  <small>
-                    {config.valor ? `Propio${config.valorHasta ? ` hasta ${nombreDe(config.valorHasta)}` : ''}` : 'General'} · paga el día {config.diaPago}
-                  </small>
-                </div>
-                <MesesMensualidad meses={estado.meses} alTocar={(m) => setMesAbierto({ buseta: b, mes: m })} />
-                <div className="mens-estado">
-                  <span className="mens-chip">
-                    <IconoEstado estado={ESTADO[visto].icono} tamano={12} /> {ESTADO[visto].texto}
-                  </span>
-                  {estado.deuda > 0 && <small>{pesos(estado.deuda)}</small>}
-                </div>
-                <button type="button" className="boton-enlace mens-configurar" onClick={() => setConfigurando(b)}>
-                  Configurar
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mz-pestanas" role="tablist" aria-label="Filtrar mensualidades">
+          {[
+            ['todas', 'Todas', conMensualidad.length],
+            ['deben', 'Deben', deben.length],
+            ['aldia', 'Al día', alDia],
+          ].map(([clave, texto, n]) => (
+            <button
+              key={clave}
+              type="button"
+              role="tab"
+              aria-selected={vista === clave}
+              className={vista === clave ? 'activo' : undefined}
+              onClick={() => setVista(clave)}
+            >
+              {texto} <span>{n}</span>
+            </button>
+          ))}
+        </div>
       )}
 
+      {conMensualidad.length > 0 && lista.length === 0 && (
+        <p className="vacio">{vista === 'deben' ? 'Nadie debe mensualidades. 🎉' : 'Ninguna buseta en este filtro.'}</p>
+      )}
+
+      <ul className="mz-lista">
+        {lista.map((b) => {
+          const { estado, config } = b;
+          const quien = config.paga === 'propietario' ? b.propietario : b.conductor;
+          const estadoVisto = visto(b);
+          const porPagar = estado.porPagar;
+          return (
+            <li key={b.id} className={`mz-tarjeta mz-${estadoVisto}`}>
+              <div className="mz-cabeza">
+                <div className="mz-buseta">
+                  <strong>{b.numeroInterno}</strong>
+                  <span>{b.placa}</span>
+                </div>
+                <span className="mz-chip">
+                  <IconoEstado estado={ESTADO[estadoVisto]?.icono ?? 'sin_fecha'} tamano={12} />
+                  {estadoVisto === 'vencida'
+                    ? `Debe ${pesos(estado.deuda)}`
+                    : (ESTADO[estadoVisto]?.texto ?? 'No se cobra')}
+                </span>
+              </div>
+              <p className="mz-quien">
+                Paga {config.paga === 'propietario' ? 'el propietario' : 'el conductor'}
+                {quien ? <strong> {quien.nombre}</strong> : ' (sin asignar)'}
+              </p>
+              <p className="mz-valor">
+                <strong>{pesos(estado.actual.valor)}</strong> al mes · paga el día {config.diaPago}
+                {config.valor
+                  ? config.valorHasta
+                    ? ` · propio hasta ${nombreDe(config.valorHasta)}`
+                    : ' · valor propio'
+                  : ' · general'}
+              </p>
+              <div className="mz-meses">
+                <MesesMensualidad meses={estado.meses} alTocar={(m) => setMesAbierto({ buseta: b, mes: m })} />
+              </div>
+              <div className="mz-acciones">
+                {porPagar ? (
+                  <button
+                    type="button"
+                    className="boton-principal"
+                    onClick={() => setMesAbierto({ buseta: b, mes: porPagar, todo: true })}
+                  >
+                    Registrar pago
+                    {estado.mesesVencidos > 1 && <span className="mz-cuantos">{estado.mesesVencidos} meses</span>}
+                  </button>
+                ) : (
+                  <span className="mz-listo">
+                    <IconoEstado estado="bien" tamano={14} /> Nada por pagar
+                  </span>
+                )}
+                <button type="button" className="boton-secundario-oscuro" onClick={() => setConfigurando(b)}>
+                  Configurar
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
       {sinConfigurar.length > 0 && (
-        <section className="mens-sin" aria-labelledby="titulo-sin">
-          <h2 id="titulo-sin">Sin mensualidad</h2>
+        <section className="mens-sin mz-sin" aria-labelledby="titulo-sin">
+          <h2 id="titulo-sin">Sin mensualidad ({sinConfigurar.length})</h2>
           <ul>
             {sinConfigurar.map((b) => (
               <li key={b.id}>
@@ -135,6 +196,7 @@ export function PaginaMensualidades() {
           <DialogoMes
             buseta={mesAbierto.buseta}
             mes={mesAbierto.mes}
+            todoLoVencido={Boolean(mesAbierto.todo)}
             alListo={() => {
               setMesAbierto(null);
               recargar();

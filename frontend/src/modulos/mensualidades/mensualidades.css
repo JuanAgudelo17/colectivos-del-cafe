@@ -160,108 +160,6 @@
 }
 
 /* ---- Admin: Mensualidades ---- */
-.mens-resumen {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0 0 24px;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-}
-
-.mens-resumen div {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 18px;
-}
-
-.mens-resumen div + div {
-  border-left: 1px solid var(--linea);
-}
-
-.mens-resumen dt,
-.mens-resumen small {
-  font-size: var(--texto-caption);
-  color: var(--pizarra);
-}
-
-.mens-resumen dd {
-  margin: 2px 0;
-  font-size: var(--texto-sub);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.mens-lista {
-  list-style: none;
-  display: grid;
-  gap: 8px;
-  margin: 0 0 32px;
-  padding: 0;
-}
-
-.mens-fila {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 2fr) auto auto;
-  align-items: center;
-  gap: 10px 20px;
-  padding: 14px 18px;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-}
-
-.mens-buseta,
-.mens-valor,
-.mens-estado {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mens-buseta span {
-  color: var(--pizarra);
-}
-
-.mens-buseta small,
-.mens-valor small,
-.mens-estado small {
-  font-size: var(--texto-caption);
-  color: var(--pizarra);
-}
-
-.mens-valor strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.mens-estado {
-  align-items: flex-end;
-}
-
-.mens-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--texto-caption);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--bien-texto);
-}
-
-.mens-fila-pendiente .mens-chip {
-  color: var(--advertencia-texto);
-}
-
-.mens-fila-vencida .mens-chip,
-.mens-fila-vencida .mens-estado small {
-  color: var(--critico-texto);
-}
-
-.mens-configurar {
-  padding: 0;
-  font-size: var(--texto-sm);
-}
-
 .mens-sin h2 {
   font-size: var(--texto-sub);
   font-weight: 500;
@@ -286,37 +184,6 @@
 
 .mens-sin small {
   color: var(--pizarra);
-}
-
-@media (max-width: 1100px) {
-  .mens-fila {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .mens-fila .mb-meses {
-    grid-column: 1 / -1;
-  }
-
-  .mens-valor {
-    grid-row: 1;
-    grid-column: 2;
-    align-items: flex-end;
-  }
-
-  .mens-estado {
-    align-items: flex-start;
-  }
-}
-
-@media (max-width: 640px) {
-  .mens-resumen {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mens-resumen div + div {
-    border-left: 0;
-    border-top: 1px solid var(--linea);
-  }
 }
 
 /* Mes que no se cobra */
@@ -469,5 +336,248 @@
 @media (max-width: 480px) {
   .mcob-meses {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---- Admin (vista nueva): resumen compacto, pestañas y una tarjeta por buseta ---- */
+.mz-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 16px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.mz-resumen div {
+  padding: 12px 14px;
+}
+
+.mz-resumen div + div {
+  border-left: 1px solid var(--linea);
+}
+
+.mz-resumen dt {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.mz-resumen dd {
+  margin: 2px 0 0;
+  font-size: var(--texto-sub);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mz-resumen dd small {
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  color: var(--pizarra);
+}
+
+.mz-resumen-deuda {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.mz-resumen-deuda dt {
+  color: var(--ceniza);
+}
+
+.mz-pestanas {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.mz-pestanas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--pildora);
+  background: var(--blanco);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mz-pestanas button span {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--pildora);
+  background: var(--niebla-oscura);
+  font-size: var(--texto-caption);
+  text-align: center;
+}
+
+.mz-pestanas button.activo {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.mz-pestanas button.activo span {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.mz-lista {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 12px;
+  margin: 0 0 32px;
+  padding: 0;
+}
+
+.mz-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+
+.mz-vencida {
+  border-color: color-mix(in srgb, var(--critico-texto) 40%, var(--linea));
+}
+
+.mz-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mz-buseta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mz-buseta strong {
+  font-size: var(--titulo-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mz-buseta span {
+  color: var(--pizarra);
+}
+
+.mz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--pildora);
+  font-size: var(--texto-caption);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--bien-texto);
+  background: color-mix(in srgb, var(--bien-texto) 10%, transparent);
+}
+
+.mz-vencida .mz-chip {
+  color: var(--blanco);
+  background: var(--critico-texto);
+}
+
+.mz-pendiente .mz-chip {
+  color: var(--advertencia-texto);
+  background: var(--advertencia-fondo);
+}
+
+.mz-libre .mz-chip {
+  color: var(--pizarra);
+  background: var(--niebla);
+}
+
+.mz-quien,
+.mz-valor {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.mz-quien strong,
+.mz-valor strong {
+  color: var(--negro);
+}
+
+.mz-valor strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Las fichas de los meses se pueden correr de lado (sin partirse en dos filas) */
+.mz-meses {
+  margin: 0 -18px;
+  padding: 2px 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mz-meses::-webkit-scrollbar {
+  display: none;
+}
+
+.mz-meses .mb-meses {
+  flex-wrap: nowrap;
+}
+
+.mz-acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}
+
+.mz-acciones .boton-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mz-cuantos {
+  padding: 1px 8px;
+  border-radius: var(--pildora);
+  background: rgb(255 255 255 / 0.2);
+  font-size: var(--texto-caption);
+}
+
+.mz-listo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--bien-texto);
+}
+
+.mz-sin h2 {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 480px) {
+  .mz-resumen dd {
+    font-size: var(--texto-base);
+  }
+
+  .mz-resumen div {
+    padding: 10px;
   }
 }
