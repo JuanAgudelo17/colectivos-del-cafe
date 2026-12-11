@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Alerta } from '../../compartido/ui/Alerta.jsx';
 import { EstadoDocumento } from '../../compartido/ui/EstadoDocumento.jsx';
 import { Indicador } from '../../compartido/ui/Indicador.jsx';
 import { DOCUMENTOS, requiereAtencion } from '../../compartido/utilidades/documentos.js';
@@ -55,6 +56,8 @@ export function Dashboard() {
       {error && <p className="error">{error}</p>}
 
       <SolicitudesRecuperacion solicitudes={datos?.solicitudes ?? []} alAtender={recargar} />
+
+      {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 
       <section className="indicadores" aria-label="Indicadores">
         <Indicador
@@ -231,5 +234,33 @@ export function Dashboard() {
         </section>
       )}
     </>
+  );
+}
+
+// Lo que falta para dejar todo al día (cierres, fechas, seguro, kilometraje…).
+const ICONO_PENDIENTE = {
+  cierre: 'cierre',
+  seguro: 'dinero',
+  documentos: 'documento',
+  kilometraje: 'buseta',
+  conductor: 'persona',
+};
+
+function Pendientes({ pendientes }) {
+  return (
+    <section id="pendientes" className="dashboard-pendientes" aria-labelledby="titulo-pendientes">
+      <h2 id="titulo-pendientes">Para dejar todo al día</h2>
+      {pendientes.length === 0 ? (
+        <p className="dashboard-vacio">✓ No hay nada pendiente.</p>
+      ) : (
+        <ul className="alertas">
+          {pendientes.map(({ clave, ...p }) => (
+            <li key={clave}>
+              <Alerta {...p} icono={ICONO_PENDIENTE[clave] ?? 'alerta'} etiqueta="Pendiente" accion="Ir" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

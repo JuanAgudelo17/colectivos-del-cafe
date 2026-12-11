@@ -14,7 +14,7 @@ const router = Router();
 // tienen datos (del primero al actual, el más reciente primero) para el selector.
 async function calcularAnio(db, anio, mesActual, filtro = () => true) {
   const meses = Array.from({ length: 12 }, (_, i) => i + 1);
-  const [busetas, { dias, ajustes, cierres, nominas }, parametros, primero] = await Promise.all([
+  const [busetas, { dias, ajustes, cierres, nominas, valores }, parametros, primero] = await Promise.all([
     listarBusetas(db),
     datosDelAnio(db, anio),
     Promise.all(meses.map((mes) => parametrosDelMes(db, rangoDelMes(anio, mes).hasta))),
@@ -29,6 +29,7 @@ async function calcularAnio(db, anio, mesActual, filtro = () => true) {
     ajustes,
     cierres,
     nominas,
+    valores,
     parametrosPorMes: Object.fromEntries(meses.map((mes, i) => [mes, parametros[i]])),
   });
 

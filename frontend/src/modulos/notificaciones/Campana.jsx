@@ -35,6 +35,7 @@ const ICONO = {
   colpass: 'peaje',
   producido: 'dinero',
   error: 'alerta',
+  pendientes: 'listo',
 };
 
 // Hoy / Esta semana / Antes (hora del celular).

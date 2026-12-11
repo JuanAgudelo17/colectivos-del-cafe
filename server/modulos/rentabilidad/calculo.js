@@ -43,10 +43,21 @@ export function acumular(resumenes) {
  * @param {Array<{busetaId, mes}>} p.dias      días del año (con los campos del producido)
  * @param {Array<{busetaId, mes, tipo, valor}>} p.ajustes
  * @param {Record<number, Record<string, string>>} p.parametrosPorMes  mes → parámetros vigentes
+ * @param {Array<{busetaId, mes, clave, valor}>} [p.valores]  valores del mes de cada buseta
  * @param {Array<{busetaId, mes, dias}>} [p.nominas]  meses con nómina por días (sin fila = mes completo)
  * @param {Array<{busetaId, mes}>} [p.cierres]  meses cerrados (ej. con la liquidación de la cooperativa): mandan
  */
-export function armarAnio({ anio, mesActual, busetas, dias, ajustes, parametrosPorMes, cierres = [], nominas = [] }) {
+export function armarAnio({
+  anio,
+  mesActual,
+  busetas,
+  dias,
+  ajustes,
+  parametrosPorMes,
+  cierres = [],
+  nominas = [],
+  valores = [],
+}) {
   // Hasta el mes actual: los meses que no han llegado no cuentan.
   const ultimoMes = anio < mesActual.anio ? 12 : anio === mesActual.anio ? mesActual.mes : 0;
   const meses = Array.from({ length: ultimoMes }, (_, i) => i + 1);
@@ -71,6 +82,7 @@ export function armarAnio({ anio, mesActual, busetas, dias, ajustes, parametrosP
           buseta,
           mes,
           diasNomina: de(nominas, buseta.id, mes)[0]?.dias,
+          valoresMes: Object.fromEntries(de(valores, buseta.id, mes).map((v) => [v.clave, v.valor])),
         });
         return [{ mes, enCurso: enCurso(mes), ...resumen }];
       });

@@ -147,3 +147,13 @@
 .tabla-documentos td {
   white-space: nowrap;
 }
+
+/* Para dejar todo al día */
+.dashboard-pendientes {
+  margin-bottom: 40px;
+  scroll-margin-top: 80px;
+}
+
+.dashboard-pendientes h2 {
+  margin: 0 0 12px;
+}

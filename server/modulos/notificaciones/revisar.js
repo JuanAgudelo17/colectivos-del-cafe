@@ -1,9 +1,10 @@
 import { hoyBogota } from '../../compartido/fecha.js';
 import { listarBusetas } from '../busetas/index.js';
 import { pendientesColpass } from '../colpass/index.js';
-import { pendientesDeCierre } from '../producido/index.js';
+import { parametrosDelMes, pendientesDeCierre } from '../producido/index.js';
 import { estadoDeLaFlota } from '../mantenimiento/index.js';
 import { enviadorDesdeEntorno } from './envio.js';
+import { anioDelSeguro, pendientesDelAdmin } from './pendientes.js';
 import { armarRecordatorios, mesAnteriorA } from './recordatorios.js';
 import {
   borrarSuscripcion,
@@ -56,6 +57,24 @@ export async function notificar(db, avisos, { enviador = enviadorDesdeEntorno() 
   return { creadas: nuevas.length, enviadas };
 }
 
+// Lo que el admin tiene pendiente hoy (panel del admin y aviso semanal).
+export async function calcularPendientes(db, { hoy = hoyBogota(), busetas, flota } = {}) {
+  const anterior = mesAnteriorA(hoy);
+  const [lasBusetas, laFlota, porCerrar, parametros] = await Promise.all([
+    busetas ?? listarBusetas(db),
+    flota ?? estadoDeLaFlota(db),
+    pendientesDeCierre(db, anterior.anio, anterior.mes),
+    parametrosDelMes(db, `${anioDelSeguro(hoy)}-02-28`),
+  ]);
+  return pendientesDelAdmin({
+    hoy,
+    busetas: lasBusetas,
+    flota: laFlota,
+    porCerrar: { ...anterior, busetas: porCerrar },
+    seguroCargado: parametros.seguro_contractual != null,
+  });
+}
+
 // Revisión diaria: genera los recordatorios y los notifica. La corre la función
 // programada de Netlify (7 a. m. Bogotá) o `npm run recordatorios`.
 export async function revisarRecordatorios(db, { enviador = enviadorDesdeEntorno(), hoy = hoyBogota() } = {}) {
@@ -68,9 +87,19 @@ export async function revisarRecordatorios(db, { enviador = enviadorDesdeEntorno
     producidoCargadoDesde(db, 24),
     pendientesDeCierre(db, anterior.anio, anterior.mes),
   ]);
+  const pendientes = await calcularPendientes(db, { hoy, busetas, flota });
   return notificar(
     db,
-    armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, producidoNuevo, porCerrar: { ...anterior, busetas: porCerrar } }),
+    armarRecordatorios({
+      hoy,
+      usuarios,
+      busetas,
+      flota,
+      colpass,
+      producidoNuevo,
+      porCerrar: { ...anterior, busetas: porCerrar },
+      pendientes,
+    }),
     { enviador },
   );
 }

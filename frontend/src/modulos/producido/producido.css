@@ -960,3 +960,23 @@
   padding-top: 10px;
   border-top: 1px solid var(--negro);
 }
+
+/* Valores de este mes: los campos agrupados, con el valor general debajo */
+.valores-mes-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.valores-mes-grupo legend {
+  padding: 0 0 4px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
