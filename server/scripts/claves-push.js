@@ -2,7 +2,7 @@
 // raíz. Nunca las muestra en pantalla. Si ya existen no las cambia: los
 // celulares suscritos dependen de ellas. Uso: npm run claves-push
 import fs from 'node:fs';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 const ruta = new URL('../../.env', import.meta.url);
 const actual = fs.existsSync(ruta) ? fs.readFileSync(ruta, 'utf8') : '';

@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 // Envío de notificaciones push con las claves VAPID del entorno
 // (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY; se crean con `npm run claves-push`).
