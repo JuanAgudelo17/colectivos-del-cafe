@@ -97,10 +97,11 @@ describe('revisión diaria', () => {
   test('crea los avisos, los manda al celular y no los repite', async () => {
     enviador.enviados.length = 0;
     const primera = await revisarRecordatorios(db, { enviador, hoy });
-    // SOAT (7 días) y tecnomecánica (vencida) de la 2033: a Pedro y al admin = 4.
-    assert.equal(primera.creadas, 4);
-    // Pedro 2; admin 2 (el celular "vencido" se borra y no cuenta).
-    assert.equal(primera.enviadas, 4);
+    // SOAT (7 días) y tecnomecánica (vencida) de la 2033: a Pedro y al admin = 4,
+    // más el aviso semanal de pendientes al admin = 5.
+    assert.equal(primera.creadas, 5);
+    // Pedro 2; admin 3 (el celular "vencido" se borra y no cuenta).
+    assert.equal(primera.enviadas, 5);
     const { rows } = await db.query(`SELECT count(*)::int AS n FROM suscripcion_push WHERE endpoint LIKE '%vencido%'`);
     assert.equal(rows[0].n, 0);
 
@@ -121,7 +122,7 @@ describe('revisión diaria', () => {
     const delAdmin = (await pedir('GET', '', admin)).cuerpo.notificaciones;
     // Pedro intenta marcar una del admin: no cambia nada del admin.
     await pedir('POST', '/leidas', pedro, { ids: [delAdmin[0].id] });
-    assert.equal((await pedir('GET', '', admin)).cuerpo.noLeidas, 2);
+    assert.equal((await pedir('GET', '', admin)).cuerpo.noLeidas, 3);
 
     const una = await pedir('POST', '/leidas', pedro, { ids: [dePedro[0].id] });
     assert.equal(una.cuerpo.noLeidas, 1);

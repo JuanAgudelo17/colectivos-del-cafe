@@ -91,6 +91,7 @@ router.get('/mio', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) =>
     resumen: completo.resumen,
     ajustes: completo.ajustes.map(({ id, tipo, descripcion, valor }) => ({ id, tipo, descripcion, valor })),
     diasNomina: completo.diasNomina,
+    valoresMes: completo.valoresMes,
     porcentajeEmpresa: completo.porcentajeEmpresa,
     porcentajeReposicion: completo.porcentajeReposicion,
     valorRelevo: completo.valorRelevo,

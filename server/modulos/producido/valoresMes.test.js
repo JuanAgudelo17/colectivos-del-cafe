@@ -80,7 +80,9 @@ test('la nómina de la liquidación queda solo en esa buseta y ese mes', async (
   assert.equal(otra.resumen.conductor, 3_066_000);
 
   // El conductor y la rentabilidad lo ven igual.
-  assert.equal((await pedir('GET', '/producido/mio?anio=2026&mes=9', carlos)).cuerpo.resumen.conductor, 2_782_514);
+  const mio = (await pedir('GET', '/producido/mio?anio=2026&mes=9', carlos)).cuerpo;
+  assert.equal(mio.resumen.conductor, 2_782_514);
+  assert.equal(mio.valoresMes.salario_conductor, 2_000_000, 'para que su resumen diga "valores de este mes"');
   const anio = (await pedir('GET', '/rentabilidad?anio=2026', admin)).cuerpo;
   assert.equal(anio.busetas.find((b) => b.id === 1).meses.find((m) => m.mes === 9).conductor, 2_782_514);
 });
