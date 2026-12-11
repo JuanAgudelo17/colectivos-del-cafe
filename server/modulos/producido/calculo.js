@@ -46,8 +46,21 @@ export const MESES_SEGURO_CONTRACTUAL = [2, 3, 4, 5, 6, 7];
  * @param {Array<{tipo: 'bono'|'prestamo'|'mantenimiento', valor: number}>} [p.ajustes]
  * @param {number} p.mes  1-12 (para el seguro contractual)
  * @param {number} [p.diasNomina]  días de nómina del conductor (de 30; 30 = mes completo)
+ * @param {Record<string, number>} [p.valoresMes]  valores de esa buseta en ese mes que
+ *   reemplazan los generales (mismas claves que parametro, más valor_arriendo)
  */
-export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes, diasNomina = DIAS_NOMINA_MES }) {
+export function calcularResumen({
+  dias,
+  parametros: generales,
+  buseta,
+  ajustes = [],
+  mes,
+  diasNomina = DIAS_NOMINA_MES,
+  valoresMes = {},
+}) {
+  // Los valores del mes de esta buseta mandan sobre los generales.
+  const delMes = Object.fromEntries(Object.entries(valoresMes).filter(([, v]) => v != null));
+  const parametros = { ...generales, ...delMes };
   const bruto = sumar(dias, 'ingreso');
   const diasRelevo = dias.filter((d) => d.relevo).length;
   const acpmConductor = sumar(dias, 'acpm');
@@ -73,9 +86,11 @@ export function calcularResumen({ dias, parametros, buseta, ajustes = [], mes, d
     salidas: sumar(dias, 'salidas'),
     acpm: acpmConductor + acpmCredito,
     mantenimiento: sumar(dias, 'mantenimiento') + sumarTipo(ajustes, 'mantenimiento'),
-    arriendo: buseta.tieneCupo ? 0 : aPesos(buseta.valorArriendo),
+    arriendo: delMes.valor_arriendo != null ? aPesos(delMes.valor_arriendo) : buseta.tieneCupo ? 0 : aPesos(buseta.valorArriendo),
     relevo: diasRelevo * aPesos(parametros.valor_relevo),
-    seguroContractual: MESES_SEGURO_CONTRACTUAL.includes(mes) ? aPesos(parametros.seguro_contractual) : 0,
+    // De febrero a julio; si se puso para este mes, se cobra igual en cualquier mes.
+    seguroContractual:
+      MESES_SEGURO_CONTRACTUAL.includes(mes) || delMes.seguro_contractual != null ? aPesos(parametros.seguro_contractual) : 0,
     bono: sumarTipo(ajustes, 'bono'),
     prestamos: sumarTipo(ajustes, 'prestamo'),
   };

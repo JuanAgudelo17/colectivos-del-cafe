@@ -2,10 +2,14 @@ import { numero } from '../../compartido/utilidades/formato.js';
 
 // Textos compartidos entre el resumen en pantalla y el PDF.
 // La línea del conductor dice los días cuando la nómina se cobra por días (de 30).
-export const textoConductor = (mes) =>
-  mes.diasNomina != null
-    ? `Conductor (${mes.diasNomina} de 30 días)`
-    : 'Conductor (salario, prestaciones y seg. social)';
+// Si la nómina tiene valores propios de este mes, también lo dice.
+const NOMINA = ['salario_conductor', 'prestaciones_conductor', 'seguridad_social_conductor'];
+export function textoConductor(mes) {
+  const partes = [];
+  if (mes.diasNomina != null) partes.push(`${mes.diasNomina} de 30 días`);
+  if (NOMINA.some((c) => mes.valoresMes?.[c] != null)) partes.push('valores de este mes');
+  return partes.length ? `Conductor (${partes.join(', ')})` : 'Conductor (salario, prestaciones y seg. social)';
+}
 
 const porciento = (v) => `${Math.round(v * 10000) / 100} %`;
 
@@ -23,7 +27,7 @@ export function lineasResumen(mes) {
       ['Peajes', r.peajes],
       ['Salidas', r.salidas],
       r.mantenimiento > 0 && ['Mantenimiento', r.mantenimiento],
-      r.arriendo > 0 && ['Arriendo', r.arriendo],
+      r.arriendo > 0 && [mes.valoresMes?.valor_arriendo != null ? 'Arriendo (este mes)' : 'Arriendo', r.arriendo],
       r.relevo > 0 && [`Relevo (${r.diasRelevo} × ${numero(mes.valorRelevo)})`, r.relevo],
       r.seguroContractual > 0 && ['Seguro contractual', r.seguroContractual],
       ...ajustes('prestamo', 'Préstamo'),

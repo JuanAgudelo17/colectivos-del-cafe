@@ -86,7 +86,7 @@ export async function mesCerrado(db, busetaId, anio, mes) {
 
 // Días, ajustes y cierres del año, agrupables por buseta y mes.
 export async function datosDelAnio(db, anio) {
-  const [dias, ajustes, cierres, nominas] = await Promise.all([
+  const [dias, ajustes, cierres, nominas, valores] = await Promise.all([
     db.query(
       `SELECT buseta_id AS "busetaId", EXTRACT(MONTH FROM fecha)::int AS mes,
               ingreso, peajes, salidas, acpm, acpm_credito AS "acpmCredito", mantenimiento, relevo
@@ -97,8 +97,9 @@ export async function datosDelAnio(db, anio) {
     db.query('SELECT buseta_id AS "busetaId", mes, tipo, valor FROM ajuste_mensual WHERE anio = $1', [anio]),
     db.query(`SELECT ${CAMPOS_CIERRE} FROM cierre_mensual WHERE anio = $1 AND estado = 'cerrado'`, [anio]),
     db.query('SELECT buseta_id AS "busetaId", mes, dias FROM nomina_parcial WHERE anio = $1', [anio]),
+    db.query('SELECT buseta_id AS "busetaId", mes, clave, valor::float AS valor FROM valor_mes WHERE anio = $1', [anio]),
   ]);
-  return { dias: dias.rows, ajustes: ajustes.rows, cierres: cierres.rows, nominas: nominas.rows };
+  return { dias: dias.rows, ajustes: ajustes.rows, cierres: cierres.rows, nominas: nominas.rows, valores: valores.rows };
 }
 
 // Producido y días trabajados de cada buseta en un rango (las que no trabajaron no salen).
@@ -199,6 +200,28 @@ export async function guardarDiasDeNomina(db, { busetaId, anio, mes, dias, cread
 
 export async function borrarDiasDeNomina(db, busetaId, anio, mes) {
   await db.query('DELETE FROM nomina_parcial WHERE buseta_id = $1 AND anio = $2 AND mes = $3', [busetaId, anio, mes]);
+}
+
+// ---- Valores de un mes de una buseta (reemplazan los generales) ------------------
+
+export async function valoresDelMes(db, busetaId, anio, mes) {
+  const { rows } = await db.query(
+    'SELECT clave, valor::float AS valor FROM valor_mes WHERE buseta_id = $1 AND anio = $2 AND mes = $3',
+    [busetaId, anio, mes],
+  );
+  return Object.fromEntries(rows.map((r) => [r.clave, r.valor]));
+}
+
+// Deja exactamente los valores dados (los null o ausentes se quitan).
+export async function guardarValoresDelMes(db, { busetaId, anio, mes, valores, creadoPor }) {
+  await db.query('DELETE FROM valor_mes WHERE buseta_id = $1 AND anio = $2 AND mes = $3', [busetaId, anio, mes]);
+  for (const [clave, valor] of Object.entries(valores)) {
+    if (valor == null) continue;
+    await db.query(
+      'INSERT INTO valor_mes (buseta_id, anio, mes, clave, valor, creado_por) VALUES ($1, $2, $3, $4, $5, $6)',
+      [busetaId, anio, mes, clave, valor, creadoPor],
+    );
+  }
 }
 
 // ---- Gastos fijos (parámetros con vigencia) --------------------------------------
