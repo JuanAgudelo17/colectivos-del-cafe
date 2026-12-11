@@ -4,6 +4,7 @@ import { CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { numero } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { textoConductor } from './textos.js';
+import { ValoresDelMes } from './ValoresDelMes.jsx';
 
 const porciento = (v) => `${Math.round(v * 10000) / 100} %`;
 
@@ -18,7 +19,7 @@ const AJUSTES = {
 // soloLectura: la versión del conductor (sin agregar ni quitar nada).
 export function ResumenMes({ mes, alActualizar, soloLectura = false }) {
   const editable = !soloLectura && !mes.cerrado;
-  const { resumen: r, buseta, ajustes } = mes;
+  const { resumen: r, ajustes } = mes;
   const deTipo = (tipo) => ajustes.filter((a) => a.tipo === tipo);
   const mantenimientoAjustes = deTipo('mantenimiento').reduce((t, a) => t + a.valor, 0);
   const mantenimientoDias = r.mantenimiento - mantenimientoAjustes;
@@ -33,7 +34,7 @@ export function ResumenMes({ mes, alActualizar, soloLectura = false }) {
     ['Peajes', r.peajes],
     ['Salidas', r.salidas],
     mantenimientoDias > 0 && ['Mantenimiento (días)', mantenimientoDias],
-    !buseta.tieneCupo && ['Arriendo', r.arriendo],
+    r.arriendo > 0 && [mes.valoresMes?.valor_arriendo != null ? 'Arriendo (este mes)' : 'Arriendo', r.arriendo],
     r.diasRelevo > 0 && [`Relevo (${r.diasRelevo} × ${numero(mes.valorRelevo)})`, r.relevo],
     r.seguroContractual > 0 && ['Seguro contractual', r.seguroContractual],
   ].filter(Boolean);
@@ -169,6 +170,11 @@ function NuevoAjuste({ mes, alActualizar }) {
             {boton}
           </button>
         ))}
+        <button type="button" className="boton-secundario-oscuro" onClick={() => setAbierto('valores')}>
+          {Object.keys(mes.valoresMes ?? {}).length
+            ? `Valores de este mes (${Object.keys(mes.valoresMes).length})`
+            : 'Valores de este mes'}
+        </button>
         <button type="button" className="boton-secundario-oscuro" onClick={() => setAbierto('nomina')}>
           {mes.diasNomina != null ? `Nómina: ${mes.diasNomina} de 30 días` : 'Nómina por días'}
         </button>
@@ -176,6 +182,7 @@ function NuevoAjuste({ mes, alActualizar }) {
     );
   }
 
+  if (abierto === 'valores') return <ValoresDelMes mes={mes} alActualizar={alActualizar} alCerrar={() => setAbierto(null)} />;
   if (abierto === 'nomina') return <NominaPorDias mes={mes} alActualizar={alActualizar} alCerrar={() => setAbierto(null)} />;
 
   return (

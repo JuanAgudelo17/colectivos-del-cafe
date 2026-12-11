@@ -17,6 +17,7 @@ import {
   mesConsulta,
   nominaEsquema,
   planillaEsquema,
+  valoresMesEsquema,
   rutaEsquema,
 } from './esquemas.js';
 import {
@@ -34,6 +35,7 @@ import {
   guardarDia,
   guardarDiasDeNomina,
   guardarParametro,
+  guardarValoresDelMes,
   listarAjustes,
   listarDias,
   listarParametros,
@@ -48,6 +50,7 @@ import {
   planillaPorConsecutivo,
   rangoDelMes,
   sumaPlanillasDelDia,
+  valoresDelMes,
 } from './repositorio.js';
 
 const router = Router();
@@ -88,6 +91,7 @@ router.get('/mio', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) =>
     resumen: completo.resumen,
     ajustes: completo.ajustes.map(({ id, tipo, descripcion, valor }) => ({ id, tipo, descripcion, valor })),
     diasNomina: completo.diasNomina,
+    valoresMes: completo.valoresMes,
     porcentajeEmpresa: completo.porcentajeEmpresa,
     porcentajeReposicion: completo.porcentajeReposicion,
     valorRelevo: completo.valorRelevo,
@@ -179,17 +183,45 @@ async function verificarMesAbierto(db, busetaId, anio, mes) {
 // cerrado, el resumen sale del cierre guardado; si se cerró con la liquidación de
 // la cooperativa, se devuelve el documento en `liquidacion` y, si hay días, la
 // conciliación con la planilla (lo que da calcularResumen con esos días).
+// Las claves que se pueden cambiar en un mes de una buseta y lo que valen en general.
+const CLAVES_DEL_MES = [
+  'salario_conductor',
+  'prestaciones_conductor',
+  'seguridad_social_conductor',
+  'valor_relevo',
+  'fondo_fijo_arriendo',
+  'seguro_contractual',
+  'porcentaje_empresa',
+  'porcentaje_reposicion',
+  'valor_arriendo',
+];
+const PORCENTAJES = ['porcentaje_empresa', 'porcentaje_reposicion'];
+const valoresGeneralesDe = (generales, buseta) =>
+  Object.fromEntries(
+    CLAVES_DEL_MES.map((c) => [c, c === 'valor_arriendo' ? Number(buseta.valorArriendo ?? 0) : Number(generales[c] ?? 0)]),
+  );
+
 async function armarMes(db, buseta, anio, mes) {
   const { desde, hasta } = rangoDelMes(anio, mes);
-  const [dias, ajustes, parametros, cierre, diasNomina] = await Promise.all([
+  const [dias, ajustes, generales, cierre, diasNomina, valoresMes] = await Promise.all([
     listarDias(db, buseta.id, desde, hasta),
     listarAjustes(db, buseta.id, anio, mes),
     parametrosDelMes(db, hasta),
     obtenerCierre(db, buseta.id, anio, mes),
     diasDeNomina(db, buseta.id, anio, mes),
+    valoresDelMes(db, buseta.id, anio, mes),
   ]);
 
-  const planilla = calcularResumen({ dias, ajustes, parametros, buseta, mes, diasNomina: diasNomina ?? undefined });
+  const planilla = calcularResumen({
+    dias,
+    ajustes,
+    parametros: generales,
+    buseta,
+    mes,
+    diasNomina: diasNomina ?? undefined,
+    valoresMes,
+  });
+  const parametros = { ...generales, ...valoresMes };
   const liquidacion = cierre?.origen === 'liquidacion' ? cierre.liquidacion : null;
 
   return {
@@ -211,6 +243,10 @@ async function armarMes(db, buseta, anio, mes) {
     ajustes,
     // Días de nómina del conductor (de 30); null = mes completo.
     diasNomina,
+    // Valores que mandan en este mes de esta buseta (reemplazan los generales) y los
+    // generales (Gastos fijos y el arriendo de la buseta), para mostrarlos al lado.
+    valoresMes,
+    valoresGenerales: valoresGeneralesDe(generales, buseta),
     valorRelevo: Number(parametros.valor_relevo ?? 0),
     porcentajeEmpresa: Number(parametros.porcentaje_empresa ?? 0),
     porcentajeReposicion: Number(parametros.porcentaje_reposicion ?? 0),
@@ -220,6 +256,28 @@ async function armarMes(db, buseta, anio, mes) {
     conciliacion: liquidacion && dias.length > 0 ? conciliar(planilla, liquidacion) : null,
   };
 }
+
+// ---- Valores de este mes de esta buseta (reemplazan los generales) ---------------
+// (antes de /:busetaId/:fecha). Lo que llega en `valores` queda tal cual: null o
+// ausente = vale el general. Porcentajes de 0 a 100.
+router.put('/:busetaId/valores', async (req, res) => {
+  const db = req.app.locals.db;
+  const buseta = await busetaDeRuta(req);
+  const { anio, mes, valores } = validar(valoresMesEsquema, req.body);
+  const campos = {};
+  for (const [clave, valor] of Object.entries(valores)) {
+    if (!CLAVES_DEL_MES.includes(clave)) campos[clave] = 'No se puede cambiar';
+    else if (valor != null && PORCENTAJES.includes(clave) && valor > 100) campos[clave] = 'No puede pasar de 100 %';
+    else if (valor != null && !PORCENTAJES.includes(clave) && !Number.isInteger(valor)) campos[clave] = 'Sin decimales';
+  }
+  if (Object.keys(campos).length) throw new ErrorHttp(400, 'Revisa los datos del formulario', campos);
+  await verificarMesAbierto(db, buseta.id, anio, mes);
+  const aGuardar = Object.fromEntries(
+    Object.entries(valores).map(([c, v]) => [c, v != null && PORCENTAJES.includes(c) ? Math.round(v * 100) / 10_000 : v]),
+  );
+  await guardarValoresDelMes(db, { busetaId: buseta.id, anio, mes, valores: aGuardar, creadoPor: req.usuario.id });
+  res.json(await armarMes(db, buseta, anio, mes));
+});
 
 // ---- Nómina por días: la buseta trabajó solo parte del mes ----------------------
 // (antes de /:busetaId/:fecha). 30 días = mes completo (se quita la fila).

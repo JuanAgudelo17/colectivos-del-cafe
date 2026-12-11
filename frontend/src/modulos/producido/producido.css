@@ -122,6 +122,8 @@
   overflow-x: auto;
   border: 1px solid var(--linea);
   border-radius: var(--radio);
+  /* Al pasar de celda con el teclado, que no quede tapada por la columna del día */
+  scroll-padding-inline-start: 72px;
 }
 
 .cuadricula {
@@ -151,8 +153,26 @@
 
 .cuadricula tbody th,
 .cuadricula tbody td {
+  position: relative;
   border-bottom: 1px solid var(--linea);
   padding: 0;
+}
+
+/* Atajo al escribir: "84" en peajes → "= $ 84.800" */
+.celda-atajo {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  padding: 0 6px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 1;
 }
 
 .cuadricula tbody tr:nth-child(7n) th,
@@ -246,6 +266,11 @@
   margin-left: 8px;
   font-size: var(--texto-caption);
   color: var(--pizarra);
+}
+
+.estado-revisar {
+  color: var(--advertencia-texto);
+  font-weight: 600;
 }
 
 .estado-error {
@@ -959,4 +984,24 @@
   margin: 4px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--negro);
+}
+
+/* Valores de este mes: los campos agrupados, con el valor general debajo */
+.valores-mes-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--linea);
+}
+
+.valores-mes-grupo legend {
+  padding: 0 0 4px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pizarra);
 }

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { api } from '../../compartido/api.js';
 import { useSesion } from '../../compartido/sesion/contexto.js';
 import { Dialogo } from '../../compartido/ui/Dialogo.jsx';
-import { IconoEstado } from '../../compartido/ui/Iconos.jsx';
-import { fecha, kilometros } from '../../compartido/utilidades/formato.js';
+import { Icono, IconoEstado } from '../../compartido/ui/Iconos.jsx';
+import { fecha, kilometros, nombreMes } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { EstadoMantenimiento } from './EstadoMantenimiento.jsx';
@@ -48,25 +48,11 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
 
   return (
     <>
-      <section className="seccion">
-        <h2>Mantenimiento</h2>
-
-        <div className="mantenimiento-km tarjeta">
-          <div>
-            <span className="mantenimiento-rotulo">Kilometraje actual</span>
-            <p className="mantenimiento-km-valor">{hoja.kilometraje ? kilometros(hoja.kilometraje.actual) : 'Sin reportar'}</p>
-            <p className="detalle">
-              {hoja.kilometraje
-                ? `Último reporte: ${fecha(hoja.kilometraje.fecha)}`
-                : 'Repórtalo al menos una vez por semana para saber cuándo toca cada cambio.'}
-            </p>
-          </div>
-          <div className="mantenimiento-km-acciones">
-            <button
-              type="button"
-              className="boton-principal"
-              onClick={() => setDialogo({ tipo: 'km' })}
-            >
+      <section className="seccion mant">
+        <div className="mant-cabeza">
+          <h2>Mantenimiento</h2>
+          <div className="mant-acciones">
+            <button type="button" className="boton-principal" onClick={() => setDialogo({ tipo: 'km' })}>
               Registrar kilometraje
             </button>
             <button type="button" className="boton-secundario-oscuro" onClick={() => nuevoRegistro(undefined)}>
@@ -75,53 +61,50 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
           </div>
         </div>
 
+        <div className="mant-odometro">
+          <span className="mant-odometro-icono" aria-hidden="true">
+            <Icono nombre="buseta" tamano={20} />
+          </span>
+          <div>
+            <span className="mant-rotulo">Kilometraje actual</span>
+            <strong className="mant-odometro-valor">
+              {hoja.kilometraje ? kilometros(hoja.kilometraje.actual) : 'Sin reportar'}
+            </strong>
+          </div>
+          <p className="mant-odometro-detalle">
+            {hoja.kilometraje
+              ? `Último reporte: ${fecha(hoja.kilometraje.fecha)}`
+              : 'Repórtalo al menos una vez por semana para saber cuándo toca cada cambio.'}
+          </p>
+        </div>
+
         {!resumido && alertas.length > 0 && (
           <div className="aviso mantenimiento-alerta" role="alert">
             {alertas.map((e) => (
               <p key={e.tipo}>
-                <IconoEstado estado={e.estado} /> <strong>{e.nombre}.</strong>{' '}
-                {textoEstado(e)}.
+                <IconoEstado estado={e.estado} /> <strong>{e.nombre}.</strong> {textoEstado(e)}.
               </p>
             ))}
           </div>
         )}
 
         {conTarjeta.length > 0 && (
-          <div className="mantenimiento-estados">
+          <div className="mant-tipos">
             {conTarjeta.map((e) => (
-              <article key={e.tipo} className="tarjeta mantenimiento-estado">
-                <h3>{e.nombre}</h3>
-                {e.ultimo ? (
-                  <>
-                    <p className="detalle">
-                      Último: {fecha(e.ultimo.fecha)}
-                      {e.ultimo.kilometraje != null && ` · ${kilometros(e.ultimo.kilometraje)}`}
-                    </p>
-                    <p className="detalle">Próximo: {textoProximo(e.ultimo)}</p>
-                  </>
-                ) : (
-                  <p className="detalle">Todavía no se ha registrado.</p>
-                )}
-                <div className="mantenimiento-estado-pie">
-                  <EstadoMantenimiento estado={e} compacto={e.estado === 'sin_registro'} />
-                  <button type="button" className="boton-enlace" onClick={() => nuevoRegistro(e.tipo)}>
-                    Registrar
-                  </button>
-                </div>
-              </article>
+              <TarjetaTipo key={e.tipo} estado={e} kmActual={hoja.kilometraje?.actual ?? null} alRegistrar={() => nuevoRegistro(e.tipo)} />
             ))}
           </div>
         )}
 
         {sinRegistro.length > 0 && (
-          <div className="mantenimiento-sin-registro">
+          <div className="mant-sin-registro">
             <p>
               <strong>Sin registro todavía.</strong> Cuando hagas alguno, regístralo para saber cuándo toca el siguiente:
             </p>
-            <div className="mantenimiento-sin-registro-tipos">
+            <div className="mant-sin-registro-tipos">
               {sinRegistro.map((e) => (
-                <button key={e.tipo} type="button" className="etiqueta" onClick={() => nuevoRegistro(e.tipo)}>
-                  + {e.nombre}
+                <button key={e.tipo} type="button" onClick={() => nuevoRegistro(e.tipo)}>
+                  <span aria-hidden="true">+</span> {e.nombre}
                 </button>
               ))}
             </div>
@@ -135,32 +118,29 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
         {hoja.registros.length === 0 ? (
           <p className="vacio">Aún no hay mantenimientos registrados.</p>
         ) : (
-          <div className="tabla-contenedor">
-            <table className="tabla">
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Mantenimiento</th>
-                  <th>Kilometraje</th>
-                  <th>Próximo</th>
-                  <th>Registró</th>
-                  <th aria-label="Acciones" />
-                </tr>
-              </thead>
-              <tbody>
-                {hoja.registros.map((r) => (
-                  <tr key={r.id}>
-                    <td className="numero">{fecha(r.fecha)}</td>
-                    <td>
-                      <strong>{r.tipoNombre}</strong>
-                      {r.observacion && <span className="mantenimiento-observacion">{r.observacion}</span>}
-                    </td>
-                    <td className="numero" data-etiqueta="Km:">{kilometros(r.kilometraje)}</td>
-                    <td data-etiqueta="Próximo:">{textoProximo(r)}</td>
-                    <td data-etiqueta="Registró:">{r.registradoPor.nombre}</td>
-                    <td>
+          <div className="mant-historial">
+            {porMes(hoja.registros).map(([mes, registros]) => (
+              <section key={mes} className="mant-historial-mes" aria-label={mes}>
+                <h3>{mes}</h3>
+                <ol>
+                  {registros.map((r) => (
+                    <li key={r.id} className="mant-evento">
+                      <span className="mant-evento-dia">
+                        <strong>{Number(r.fecha.slice(8))}</strong>
+                        <small>{diaSemana(r.fecha)}</small>
+                      </span>
+                      <div className="mant-evento-cuerpo">
+                        <div className="mant-evento-titulo">
+                          <strong>{r.tipoNombre}</strong>
+                          <span className="mant-evento-km">{kilometros(r.kilometraje)}</span>
+                        </div>
+                        {r.observacion && <p className="mant-evento-nota">{r.observacion}</p>}
+                        <p className="mant-evento-detalle">
+                          Próximo: {textoProximo(r)} · Registró {r.registradoPor.nombre}
+                        </p>
+                      </div>
                       {r.editable && (
-                        <span className="mantenimiento-acciones">
+                        <span className="mant-evento-acciones">
                           <button type="button" className="boton-enlace" onClick={() => setDialogo({ tipo: 'registro', inicial: r })}>
                             Editar
                           </button>
@@ -174,11 +154,11 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
                           </button>
                         </span>
                       )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
           </div>
         )}
         {usuario.rol !== 'admin' && (
@@ -240,4 +220,77 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
 function textoProximo({ proximoKm, proximaFecha }) {
   const partes = [proximoKm != null && kilometros(proximoKm), proximaFecha && fecha(proximaFecha)].filter(Boolean);
   return partes.length ? partes.join(' o ') : 'Sin programar';
+}
+
+const semana = new Intl.DateTimeFormat('es-CO', { weekday: 'short', timeZone: 'UTC' });
+const diaSemana = (iso) => semana.format(new Date(`${iso}T12:00:00Z`)).replace('.', '');
+
+// Registros agrupados por mes ("Diciembre de 2026"), el más reciente primero.
+function porMes(registros) {
+  const grupos = new Map();
+  for (const r of registros) {
+    const mes = nombreMes(Number(r.fecha.slice(0, 4)), Number(r.fecha.slice(5, 7))).replace(/^./, (l) => l.toUpperCase());
+    if (!grupos.has(mes)) grupos.set(mes, []);
+    grupos.get(mes).push(r);
+  }
+  return [...grupos];
+}
+
+const GRAVEDAD = { vencido: 'critico', pronto: 'advertencia', al_dia: 'bien', sin_registro: 'info' };
+
+// Un tipo de mantenimiento: cuánto falta en grande, la barra de avance desde el
+// último cambio, cuándo fue el último y el botón para registrar.
+function TarjetaTipo({ estado: e, kmActual, alRegistrar }) {
+  const u = e.ultimo;
+  const avance =
+    u && u.kilometraje != null && u.proximoKm != null && kmActual != null && u.proximoKm > u.kilometraje
+      ? Math.min(Math.max((kmActual - u.kilometraje) / (u.proximoKm - u.kilometraje), 0), 1)
+      : null;
+  let cifra = '—';
+  let unidad = '';
+  if (e.kmRestantes !== null) {
+    cifra = kilometros(Math.abs(e.kmRestantes)).replace(' km', '');
+    unidad = e.kmRestantes < 0 ? 'km pasado' : 'km para el cambio';
+  } else if (e.dias !== null) {
+    cifra = String(Math.abs(e.dias));
+    unidad = e.dias < 0 ? 'días vencido' : 'días para el cambio';
+  }
+  return (
+    <article className={`mant-tipo mant-tipo-${GRAVEDAD[e.estado]}`}>
+      <div className="mant-tipo-cabeza">
+        <h3>{e.nombre}</h3>
+        <EstadoMantenimiento estado={e} compacto />
+      </div>
+      {u ? (
+        <>
+          <p className="mant-tipo-cifra">
+            <strong>{cifra}</strong> <span>{unidad}</span>
+          </p>
+          {avance !== null && (
+            <span className="mant-barra" role="meter" aria-label="Avance hasta el próximo cambio" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(avance * 100)}>
+              <span style={{ width: `${avance * 100}%` }} />
+            </span>
+          )}
+          <dl className="mant-tipo-datos">
+            <div>
+              <dt>Último</dt>
+              <dd>
+                {fecha(u.fecha)}
+                {u.kilometraje != null && ` · ${kilometros(u.kilometraje)}`}
+              </dd>
+            </div>
+            <div>
+              <dt>Próximo</dt>
+              <dd>{textoProximo(u)}</dd>
+            </div>
+          </dl>
+        </>
+      ) : (
+        <p className="mant-tipo-datos">Todavía no se ha registrado.</p>
+      )}
+      <button type="button" className="boton-enlace mant-tipo-registrar" onClick={alRegistrar}>
+        Registrar {e.nombre.toLowerCase()}
+      </button>
+    </article>
+  );
 }

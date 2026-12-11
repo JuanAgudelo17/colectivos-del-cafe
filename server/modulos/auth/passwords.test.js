@@ -173,4 +173,15 @@ describe('recuperar contraseña', () => {
   test('sin usuario → 400', async () => {
     assert.equal((await recuperar('  ')).status, 400);
   });
+
+  test('el admin puede quitar una solicitud que ya resolvió ("Ya lo resolví")', async () => {
+    const [pendiente] = await solicitudes();
+    assert.ok(pendiente, 'queda la de carla de la prueba anterior');
+    const deCarla = await servidor.pedir('POST', `/api/auth/solicitudes/${pendiente.id}/descartar`, carla.cookie);
+    assert.ok([401, 403].includes(deCarla.status), 'un conductor no puede (su sesión además ya se cerró)');
+    const r = await servidor.pedir('POST', `/api/auth/solicitudes/${pendiente.id}/descartar`, admin.cookie);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.solicitudes, []);
+    assert.equal((await servidor.pedir('POST', `/api/auth/solicitudes/${pendiente.id}/descartar`, admin.cookie)).status, 404);
+  });
 });

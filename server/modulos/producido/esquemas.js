@@ -43,6 +43,17 @@ export const nominaEsquema = z.object({
   dias: z.coerce.number({ message: 'Escribe los días' }).int('Sin decimales').min(0, 'Entre 0 y 30').max(30, 'Entre 0 y 30'),
 });
 
+// Valores de un mes de una buseta (reemplazan los generales solo ahí). Cada clave
+// con un número o null (= vuelve a valer el general). Porcentajes de 0 a 100.
+export const valoresMesEsquema = z.object({
+  anio: z.coerce.number().int().min(2020).max(2100),
+  mes: z.coerce.number().int().min(1).max(12),
+  valores: z.record(
+    z.string(),
+    z.preprocess((v) => (v === '' ? null : v), z.coerce.number({ message: 'Valor inválido' }).min(0, 'No puede ser negativo').nullable()),
+  ),
+});
+
 // Gastos fijos que el admin puede cambiar (claves de parametro). Los porcentajes
 // llegan de 0 a 100 y se guardan como fracción (20 → 0.2).
 export const GASTOS_FIJOS = {
@@ -52,6 +63,7 @@ export const GASTOS_FIJOS = {
   valor_relevo: 'pesos',
   fondo_fijo_arriendo: 'pesos',
   seguro_contractual: 'pesos',
+  mensualidad: 'pesos',
   porcentaje_empresa: 'porcentaje',
   porcentaje_reposicion: 'porcentaje',
 };

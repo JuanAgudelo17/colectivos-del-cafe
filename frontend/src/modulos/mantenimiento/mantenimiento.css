@@ -1,30 +1,70 @@
-/* Kilometraje actual: número grande a la izquierda, acciones a la derecha */
-.mantenimiento-km {
+/* ---- Cabecera: título y botones ---- */
+.mant-cabeza {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px 24px;
-  margin-bottom: var(--separacion);
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 16px;
 }
 
-.mantenimiento-rotulo {
-  font-size: var(--texto-sm);
-  color: var(--pizarra);
+.mant-cabeza h2 {
+  margin: 0;
 }
 
-.mantenimiento-km-valor {
-  margin: 4px 0;
-  font-size: var(--titulo);
-  line-height: 1.22;
+.mant-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mant-rotulo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ceniza);
+}
+
+/* ---- Odómetro: franja negra ---- */
+.mant-odometro {
+  display: grid;
+  grid-template-columns: 44px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.mant-odometro-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radio);
+  background: rgb(255 255 255 / 0.12);
+}
+
+.mant-odometro > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.mant-odometro-valor {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-.mantenimiento-km-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+.mant-odometro-detalle {
+  margin: 0;
+  justify-self: end;
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
 }
 
 .mantenimiento-alerta {
@@ -39,46 +79,241 @@
 }
 
 /* Una tarjeta por tipo de mantenimiento */
-.mantenimiento-estados {
+/* ---- Un tipo de mantenimiento: cuánto falta, barra y último/próximo ---- */
+.mant-tipos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: var(--separacion);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
 }
 
-.mantenimiento-estado {
+.mant-tipo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
 }
 
-.mantenimiento-estado h3 {
-  margin-bottom: 4px;
+.mant-tipo-cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.mantenimiento-estado-pie {
+.mant-tipo-cabeza h3 {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: 600;
+}
+
+.mant-tipo-cifra {
+  margin: 0;
+  color: var(--pizarra);
+  font-size: var(--texto-sm);
+}
+
+.mant-tipo-cifra strong {
+  margin-right: 4px;
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  color: var(--negro);
+  font-variant-numeric: tabular-nums;
+}
+
+.mant-tipo-critico .mant-tipo-cifra strong {
+  color: var(--critico-texto);
+}
+
+.mant-barra {
+  display: block;
+  height: 6px;
+  border-radius: var(--pildora);
+  background: var(--niebla-oscura);
+  overflow: hidden;
+}
+
+.mant-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--negro);
+}
+
+.mant-tipo-advertencia .mant-barra span {
+  background: #d99a1e;
+}
+
+.mant-tipo-critico .mant-barra span {
+  background: var(--critico-texto);
+}
+
+.mant-tipo-datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.mant-tipo-datos dt {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.mant-tipo-datos dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.mant-tipo-registrar {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0;
+  font-size: var(--texto-sm);
+}
+
+/* ---- Tipos sin registro (fichas) ---- */
+.mant-sin-registro {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px dashed var(--ceniza);
+  border-radius: var(--radio);
+}
+
+.mant-sin-registro p {
+  margin: 0 0 12px;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.mant-sin-registro strong {
+  color: var(--negro);
+}
+
+.mant-sin-registro-tipos {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
 }
 
-.mantenimiento-estado-pie .documento {
-  white-space: normal;
-}
-
-/* Historial */
-.mantenimiento-observacion {
-  display: block;
-  color: var(--pizarra);
-  font-size: var(--texto-caption);
-}
-
-.mantenimiento-acciones {
+.mant-sin-registro-tipos button {
   display: inline-flex;
-  gap: 16px;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--pildora);
+  background: var(--blanco);
+  font: inherit;
+  font-size: var(--texto-sm);
+  cursor: pointer;
+}
+
+.mant-sin-registro-tipos button:hover {
+  border-color: var(--negro);
+}
+
+/* ---- Historial: línea de tiempo por mes ---- */
+.mant-historial-mes h3 {
+  margin: 0 0 8px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
+
+.mant-historial-mes + .mant-historial-mes {
+  margin-top: 20px;
+}
+
+.mant-historial-mes ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--linea);
+  margin-left: 23px;
+}
+
+.mant-evento {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 16px;
+  margin-left: -25px;
+  padding: 10px 0;
+}
+
+.mant-evento-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--negro);
+  color: var(--blanco);
+  line-height: 1;
+}
+
+.mant-evento-dia strong {
+  font-size: var(--texto-sub);
+  font-weight: 600;
+}
+
+.mant-evento-dia small {
+  font-size: 11px;
+  color: var(--ceniza);
+}
+
+.mant-evento-cuerpo {
+  padding: 12px 16px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.mant-evento-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.mant-evento-km {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mant-evento-nota {
+  margin: 6px 0 0;
+  font-size: var(--texto-sm);
+  color: var(--carbon);
+}
+
+.mant-evento-detalle {
+  margin: 6px 0 0;
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.mant-evento-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  font-size: var(--texto-sm);
+}
+
+.mant-evento-acciones .boton-enlace {
+  padding: 0;
 }
 
 .mantenimiento-lecturas {
@@ -162,66 +397,220 @@
   color: var(--pizarra);
 }
 
-@media (max-width: 640px) {
-  .mantenimiento-km-valor {
-    font-size: var(--titulo-sm);
-  }
-
-  .mantenimiento-km-acciones {
-    width: 100%;
-  }
-
-  /* Tarjetas más compactas: en celular son muchas una debajo de otra */
-  .mantenimiento-estados {
-    gap: 8px;
-  }
-
-  .mantenimiento-estado {
-    padding: 16px;
-    gap: 2px;
-  }
-
-  .mantenimiento-estado h3 {
-    font-size: var(--texto-base);
-    margin-bottom: 2px;
-  }
-
-  .mantenimiento-estado-pie {
-    padding-top: 8px;
-  }
+/* ---- Formulario de mantenimiento ---- */
+.mant-elegir {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-/* Resumido (inicio del conductor): los tipos sin registro en una sola lista */
-.mantenimiento-sin-registro {
-  margin-top: 16px;
-  padding: 16px 20px;
-  border: 1px dashed var(--linea);
-  border-radius: var(--radio);
-}
-
-.mantenimiento-sin-registro p {
-  margin: 0 0 12px;
+.mant-elegir legend {
+  margin-bottom: 8px;
   font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.mant-elegir-tipos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mant-elegir-tipo,
+.mant-ficha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.mant-elegir-tipo input,
+.mant-ficha input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mant-elegir-tipo strong {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.mant-elegir-tipo small {
+  font-size: var(--texto-caption);
   color: var(--pizarra);
 }
 
-.mantenimiento-sin-registro strong {
-  color: var(--negro);
+.mant-elegir-tipo.activo,
+.mant-ficha.activo {
+  border-color: var(--negro);
+  box-shadow: inset 0 0 0 1px var(--negro);
 }
 
-.mantenimiento-sin-registro-tipos {
+.mant-elegir-tipo:has(input:focus-visible),
+.mant-ficha:has(input:focus-visible) {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.mantenimiento-tambien {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.mantenimiento-sin-registro-tipos .etiqueta {
-  font: inherit;
+.mantenimiento-tambien legend {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.mant-ficha {
+  flex-direction: row;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--pildora);
   font-size: var(--texto-sm);
-  padding: 6px 12px;
+}
+
+.mant-ficha.activo::before {
+  content: '✓';
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+.mant-proximo {
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.mant-proximo legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* Kilometraje: el último reporte arriba y el número grande */
+.mant-km-anterior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.mant-km-anterior span {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.mant-km-anterior strong {
+  grid-row: 2;
+  font-size: var(--texto-sub);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mant-km-anterior small {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--pizarra);
+}
+
+.mant-km-formulario .entrada-km input {
+  min-height: 64px;
+  font-size: var(--titulo-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Casillas (también las usa Constancias) y entrada con "km" a la derecha */
+.casilla {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: var(--texto-base);
+  font-weight: 400;
   cursor: pointer;
 }
 
-.mantenimiento-sin-registro-tipos .etiqueta:hover {
-  border-color: var(--negro);
+.casilla input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--negro);
+}
+
+.entrada-km {
+  position: relative;
+  display: flex;
+}
+
+.entrada-km input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 44px;
+}
+
+.entrada-km span {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pizarra);
+}
+
+@media (max-width: 640px) {
+  .mant-acciones,
+  .mant-acciones button {
+    width: 100%;
+  }
+
+  .mant-odometro {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .mant-odometro-detalle {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .mant-evento {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .mant-evento-acciones {
+    grid-column: 2;
+    flex-direction: row;
+    gap: 16px;
+    padding-top: 0;
+  }
+
+  .mant-elegir-tipos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* "También cambié": fichas del tamaño de su texto, una al lado de la otra */
+.formulario .mantenimiento-tambien {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.formulario .mantenimiento-tambien .mant-ficha {
+  width: fit-content;
 }

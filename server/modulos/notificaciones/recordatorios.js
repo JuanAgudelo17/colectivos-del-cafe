@@ -9,6 +9,8 @@
 //   Producido: si el admin cargó días en las últimas 24 h (solo al conductor).
 //   Cierre del mes: del 1 al 5, si el mes anterior tiene producido sin cerrar
 //   (solo a los admin): el primer día que se revise y otra vez el día 5.
+//   Pendientes (solo admin, una vez por semana): lo que falta para dejar todo al
+//   día (pendientes.js), en un solo aviso.
 //
 // Le llegan al conductor de la buseta y a todos los admin activos.
 import { diasEntre } from '../../compartido/fecha.js';
@@ -82,6 +84,7 @@ function textoMantenimiento({ estado, kmRestantes, dias }) {
  * @param {Array<{busetaId, total}>} p.colpass  peajes pendientes por entregar
  * @param {Array<{busetaId, dias, desde, hasta, producido}>} [p.producidoNuevo]  días cargados en las últimas 24 h
  * @param {{anio, mes, busetas: Array<{busetaId, numeroInterno}>}} [p.porCerrar]  mes anterior con producido sin cerrar
+ * @param {Array<{titulo}>} [p.pendientes]  lo que el admin tiene pendiente (pendientesDelAdmin)
  */
 // Agrega la buseta a la dirección (antes del #): el propietario puede tener varias.
 function conBuseta(url, busetaId) {
@@ -90,7 +93,16 @@ function conBuseta(url, busetaId) {
   return `${ruta}${unir}buseta=${busetaId}${ancla ? `#${ancla}` : ''}`;
 }
 
-export function armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, producidoNuevo = [], porCerrar = null }) {
+export function armarRecordatorios({
+  hoy,
+  usuarios,
+  busetas,
+  flota,
+  colpass,
+  producidoNuevo = [],
+  porCerrar = null,
+  pendientes = [],
+}) {
   const admins = usuarios.filter((u) => u.rol === 'admin');
   const conductorDe = (busetaId) => usuarios.find((u) => u.rol === 'conductor' && u.busetaId === busetaId);
   const propietarioDe = (buseta) =>
@@ -254,6 +266,21 @@ export function armarRecordatorios({ hoy, usuarios, busetas, flota, colpass, pro
             ? `La ${numeros[0]} tiene producido de ${nombre} sin cerrar. Revísalo y toca "Cerrar el mes".`
             : `${enLista(numeros)} tienen producido de ${nombre} sin cerrar. Revísalos y toca "Cerrar el mes".`,
         url: `/admin/producido?busetaId=${porCerrar.busetas[0].busetaId}&anio=${anio}&mes=${mes}`,
+      });
+    }
+  }
+
+  // ---- Pendientes del admin (una vez por semana): fechas de documentos, seguro,
+  // kilometraje, busetas sin conductor y meses sin cerrar, en un solo aviso.
+  if (pendientes.length) {
+    for (const admin of admins) {
+      avisos.push({
+        usuarioId: admin.id,
+        clave: `pendientes:${semana}`,
+        tipo: 'pendientes',
+        titulo: pendientes.length === 1 ? 'Tienes 1 pendiente' : `Tienes ${pendientes.length} pendientes`,
+        cuerpo: pendientes.map((p) => p.titulo).join(' · '),
+        url: '/admin#pendientes',
       });
     }
   }

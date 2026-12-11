@@ -2,46 +2,73 @@ import { useState } from 'react';
 import { api } from '../../compartido/api.js';
 import { diasDelMes, hoyBogota, numero } from '../../compartido/utilidades/formato.js';
 import { COLUMNAS } from './planilla.js';
+import { expandirAtajo } from './atajos.js';
+import { revisarDia } from './revisarDia.js';
 
-// Mueve el foco a la misma columna de otra fila (Enter / flechas, como en Excel).
+// Mueve el foco a otra celda (Enter y flechas, como en Excel). Devuelve si existía.
 function moverFoco(fila, col) {
-  document.querySelector(`[data-celda="${fila}-${col}"]`)?.focus();
+  const celda = document.querySelector(`[data-celda="${fila}-${col}"]`);
+  if (!celda || celda.disabled) return false;
+  celda.focus();
+  return true;
 }
 
-// Celda de pesos: muestra "630.000" y al editar solo los dígitos.
-function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta }) {
+// Celda de pesos: muestra "630.000" y al editar solo los dígitos. Con `expandir`,
+// un número corto se completa (84 → 84.800) al salir, y mientras se escribe se ve
+// en qué va a quedar. Al tomar el foco se desplaza hasta verse completa.
+function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta, expandir }) {
   const [foco, setFoco] = useState(false);
+  const completo = expandir ? expandir(valor) : valor;
+  const esAtajo = foco && valor !== '' && completo !== valor;
   return (
-    <input
-      className="celda"
-      inputMode="numeric"
-      autoComplete="off"
-      aria-label={etiqueta}
-      data-celda={`${fila}-${col}`}
-      disabled={deshabilitada}
-      value={foco ? valor : numero(valor)}
-      onFocus={(e) => {
-        setFoco(true);
-        requestAnimationFrame(() => e.target.select());
-      }}
-      onBlur={() => setFoco(false)}
-      onChange={(e) => alCambiar(e.target.value.replace(/\D/g, ''))}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === 'ArrowDown') {
-          e.preventDefault();
-          moverFoco(fila + 1, col);
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          moverFoco(fila - 1, col);
-        }
-      }}
-    />
+    <>
+      <input
+        className="celda"
+        inputMode="numeric"
+        autoComplete="off"
+        aria-label={etiqueta}
+        data-celda={`${fila}-${col}`}
+        disabled={deshabilitada}
+        value={foco ? valor : numero(valor)}
+        onFocus={(e) => {
+          setFoco(true);
+          const celda = e.target;
+          celda.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          requestAnimationFrame(() => celda.select());
+        }}
+        onBlur={() => {
+          setFoco(false);
+          if (completo !== valor) alCambiar(completo);
+        }}
+        onChange={(e) => alCambiar(e.target.value.replace(/\D/g, ''))}
+        onKeyDown={(e) => {
+          const { selectionStart: inicio, selectionEnd: fin, value } = e.target;
+          const todoElegido = inicio === 0 && fin === value.length;
+          if (e.key === 'Enter' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            moverFoco(fila + 1, col);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            moverFoco(fila - 1, col);
+          } else if (e.key === 'ArrowRight' && (fin === value.length || todoElegido)) {
+            if (moverFoco(fila, col + 1)) e.preventDefault();
+          } else if (e.key === 'ArrowLeft' && (inicio === 0 || todoElegido)) {
+            if (moverFoco(fila, col - 1)) e.preventDefault();
+          }
+        }}
+      />
+      {esAtajo && (
+        <span className="celda-atajo" aria-live="polite">
+          = $ {numero(completo)}
+        </span>
+      )}
+    </>
   );
 }
 
 // Un día: los valores guardados vienen del servidor; lo que se está editando
 // vive en `cambios` hasta que la fila se guarda (al salir de ella).
-function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, abrirVueltas }) {
+function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, abrirVueltas, otrosIngresos, rutas }) {
   const [cambios, setCambios] = useState({});
   const [estado, setEstado] = useState({ tipo: 'listo' });
 
@@ -53,8 +80,25 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
   const futuro = info.fecha > hoyBogota();
   const deshabilitada = bloqueada || futuro;
 
+  const tarifasPeaje = rutas.map((r) => r.peajeTrayecto);
+  const expandir = (campo) => (texto) => expandirAtajo(campo, texto, rutas);
+
   async function guardar(extra = {}) {
-    const todo = { ...valores, relevo, ...extra };
+    // Los atajos (84 → 84.800) se completan también aquí: el estado de la celda
+    // puede no haberse actualizado todavía cuando la fila se guarda al salir.
+    const todo = Object.fromEntries(
+      Object.entries({ ...valores, relevo, ...extra }).map(([c, v]) => [c, c === 'relevo' ? v : expandirAtajo(c, v, rutas)]),
+    );
+    // Si cambió alguna cifra y hay algo raro, se avisa y se pide confirmar (no se bloquea).
+    const cambioCifras = Object.keys({ ...cambios, ...extra }).some((c) => c !== 'relevo');
+    const avisos = cambioCifras ? revisarDia(todo, { otrosIngresos, tarifasPeaje }) : [];
+    if (
+      avisos.length &&
+      !window.confirm(`Revisa el día ${info.dia} antes de guardar:\n\n• ${avisos.join('\n• ')}\n\n¿Guardar igual?`)
+    ) {
+      setEstado({ tipo: 'revisar', mensaje: avisos.join(' ') });
+      return;
+    }
     setEstado({ tipo: 'guardando' });
     try {
       const mes = await api(`/producido/${busetaId}/${info.fecha}`, {
@@ -102,6 +146,7 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
             col={col}
             deshabilitada={deshabilitada}
             etiqueta={`${titulo} del día ${info.dia}`}
+            expandir={expandir(campo)}
           />
         </td>
       ))}
@@ -138,6 +183,7 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
         <span className={`estado-fila estado-${estado.tipo}`} title={estado.mensaje}>
           {estado.tipo === 'guardando' && 'Guardando…'}
           {estado.tipo === 'error' && '⚠ No se guardó'}
+          {estado.tipo === 'revisar' && 'Revisar · sin guardar'}
           {estado.tipo === 'listo' && hayCambios && 'Sin guardar'}
         </span>
       </td>
@@ -146,7 +192,7 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
 }
 
 // Cuadrícula del mes: un día por fila, como la planilla, con totales abajo.
-export function CuadriculaMes({ mes, alActualizar, abrirVueltas }) {
+export function CuadriculaMes({ mes, alActualizar, abrirVueltas, rutas = [] }) {
   const porFecha = Object.fromEntries(mes.dias.map((d) => [d.fecha, d]));
   // Totales de los días que se ven (no del resumen: con la liquidación de la
   // cooperativa el resumen trae sus valores, que pueden ser otros).
@@ -185,6 +231,8 @@ export function CuadriculaMes({ mes, alActualizar, abrirVueltas }) {
               bloqueada={mes.cerrado}
               alActualizar={alActualizar}
               abrirVueltas={abrirVueltas}
+              otrosIngresos={mes.dias.filter((d) => d.fecha !== info.fecha && d.ingreso > 0).map((d) => Number(d.ingreso))}
+              rutas={rutas}
             />
           ))}
         </tbody>

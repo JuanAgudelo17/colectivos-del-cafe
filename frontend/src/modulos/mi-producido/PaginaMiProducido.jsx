@@ -5,7 +5,8 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useMesVigente } from '../../compartido/utilidades/useMesVigente.js';
 import { rutaMio, tieneDatos } from './mesMio.js';
 import { AvisoColpass } from '../colpass/index.js';
-import { DescargarExcel, DescargarPdf, LiquidacionCooperativa, ResumenMes } from '../producido/index.js';
+import { DescargarExcel, DescargarPdf, LiquidacionCooperativa } from '../producido/index.js';
+import { EnQueSeGasto } from './EnQueSeGasto.jsx';
 import { GraficaDias } from './GraficaDias.jsx';
 import { ListaDias } from './ListaDias.jsx';
 import { NavegadorMes } from './NavegadorMes.jsx';
@@ -149,7 +150,7 @@ function Mes({ mes, enCurso }) {
         {mes.liquidacion ? (
           <LiquidacionCooperativa liquidacion={mes.liquidacion} anio={mes.anio} mes={mes.mes} />
         ) : (
-          <ResumenMes mes={mes} soloLectura />
+          <EnQueSeGasto mes={mes} />
         )}
       </section>
 

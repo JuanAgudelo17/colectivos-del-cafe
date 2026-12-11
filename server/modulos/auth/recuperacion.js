@@ -26,3 +26,12 @@ export async function listarPendientes(db) {
   );
   return rows;
 }
+
+// "Ya lo resolví": el admin la quita sin generar contraseña (ej. la arregló de otra forma).
+export async function descartarSolicitud(db, id, atendidaPor) {
+  const { rowCount } = await db.query(
+    'UPDATE solicitud_recuperacion SET atendida_en = now(), atendida_por = $2 WHERE id = $1 AND atendida_en IS NULL',
+    [id, atendidaPor],
+  );
+  return rowCount > 0;
+}

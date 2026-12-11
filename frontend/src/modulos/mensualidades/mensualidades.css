@@ -1,0 +1,320 @@
+/* ---- Fichas de los meses (pagada / vencida / por pagar) ---- */
+.mb-meses {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.mb-mes,
+.mb-mes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: var(--pildora);
+  font-size: var(--texto-caption);
+  font-weight: 600;
+}
+
+.mb-mes {
+  border: 1px solid var(--linea);
+  color: var(--pizarra);
+}
+
+.mb-mes button {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mb-mes:has(button) {
+  padding: 0;
+}
+
+.mb-mes-pagada {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.mb-mes-vencida {
+  border-color: color-mix(in srgb, var(--critico-texto) 45%, transparent);
+  color: var(--critico-texto);
+}
+
+.mb-mes-pendiente {
+  border-style: dashed;
+  border-color: var(--hierro);
+  color: var(--carbon);
+}
+
+.mb-mes:has(button):hover {
+  outline: 2px solid var(--negro);
+  outline-offset: 1px;
+}
+
+/* ---- Tarjeta de Mi buseta: pequeña, una sola franja ---- */
+.mb-mensualidad {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  margin: -24px 0 40px;
+  padding: 14px 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+
+.mb-mensualidad-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.mb-mensualidad-vencida .mb-mensualidad-icono {
+  background: var(--critico-fondo);
+  color: var(--critico-texto);
+}
+
+.mb-mensualidad-pendiente .mb-mensualidad-icono {
+  background: var(--advertencia-fondo);
+  color: var(--advertencia-texto);
+}
+
+.mb-mensualidad-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mb-mensualidad-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.mb-mensualidad-titulo strong {
+  font-weight: 600;
+}
+
+.mb-mensualidad-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--bien-texto);
+}
+
+.mb-mensualidad-pendiente .mb-mensualidad-estado {
+  color: var(--advertencia-texto);
+}
+
+.mb-mensualidad-vencida .mb-mensualidad-estado,
+.mb-mensualidad-deuda {
+  color: var(--critico-texto);
+}
+
+.mb-mensualidad-detalle {
+  font-size: var(--texto-sm);
+  color: var(--carbon);
+}
+
+.mb-mensualidad-detalle strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-mensualidad-deuda {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .mb-mensualidad {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .mb-mensualidad .mb-meses {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Admin: Mensualidades ---- */
+.mens-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 24px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.mens-resumen div {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px;
+}
+
+.mens-resumen div + div {
+  border-left: 1px solid var(--linea);
+}
+
+.mens-resumen dt,
+.mens-resumen small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.mens-resumen dd {
+  margin: 2px 0;
+  font-size: var(--texto-sub);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mens-lista {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0 0 32px;
+  padding: 0;
+}
+
+.mens-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 2fr) auto auto;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.mens-buseta,
+.mens-valor,
+.mens-estado {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mens-buseta span {
+  color: var(--pizarra);
+}
+
+.mens-buseta small,
+.mens-valor small,
+.mens-estado small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.mens-valor strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.mens-estado {
+  align-items: flex-end;
+}
+
+.mens-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--bien-texto);
+}
+
+.mens-fila-pendiente .mens-chip {
+  color: var(--advertencia-texto);
+}
+
+.mens-fila-vencida .mens-chip,
+.mens-fila-vencida .mens-estado small {
+  color: var(--critico-texto);
+}
+
+.mens-configurar {
+  padding: 0;
+  font-size: var(--texto-sm);
+}
+
+.mens-sin h2 {
+  font-size: var(--texto-sub);
+  font-weight: 500;
+}
+
+.mens-sin ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.mens-sin li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.mens-sin small {
+  color: var(--pizarra);
+}
+
+@media (max-width: 1100px) {
+  .mens-fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .mens-fila .mb-meses {
+    grid-column: 1 / -1;
+  }
+
+  .mens-valor {
+    grid-row: 1;
+    grid-column: 2;
+    align-items: flex-end;
+  }
+
+  .mens-estado {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .mens-resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mens-resumen div + div {
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+  }
+}

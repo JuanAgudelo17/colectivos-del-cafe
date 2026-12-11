@@ -13,13 +13,14 @@ import miBuseta from './mi-buseta/index.js';
 import miProducido from './mi-producido/index.js';
 import miRentabilidad from './mi-rentabilidad/index.js';
 import producido from './producido/index.js';
+import mensualidades from './mensualidades/index.js';
 import ranking from './ranking/index.js';
 import rentabilidad from './rentabilidad/index.js';
 
 // Menú lateral de cada rol, agrupado por secciones.
 export const menuAdmin = [
   { grupo: 'General', modulos: [dashboard] },
-  { grupo: 'Contabilidad', modulos: [producido, facturas, rentabilidad, ranking] },
+  { grupo: 'Contabilidad', modulos: [producido, facturas, mensualidades, rentabilidad, ranking] },
   { grupo: 'Flota', modulos: [busetas, conductores] },
   { grupo: 'Sistema', modulos: [errores] },
 ];

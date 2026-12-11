@@ -40,7 +40,8 @@ export function PaginaProducido() {
   const rutas = useDatos('/producido/rutas');
   const [busetaElegida, setBusetaElegida] = useState(() => delEnlace(parametros).busetaId);
   const [periodo, setPeriodo] = useState(() => delEnlace(parametros).periodo ?? mesActual());
-  const [dialogo, setDialogo] = useState(null); // { tipo: 'vueltas' | 'excel' | 'tarifas' | 'gastos', ... }
+  // ?gastos=1 (ej. el pendiente del seguro contractual) abre Gastos fijos.
+  const [dialogo, setDialogo] = useState(() => (parametros.get('gastos') ? { tipo: 'gastos' } : null)); // { tipo: 'vueltas' | 'excel' | 'tarifas' | 'gastos', ... }
 
   const busetaId = busetaElegida ?? busetas?.[0]?.id ?? null;
   const ruta = busetaId ? `/producido?busetaId=${busetaId}&anio=${periodo.anio}&mes=${periodo.mes}` : null;
@@ -162,6 +163,7 @@ export function PaginaProducido() {
               mes={mes}
               alActualizar={alActualizar}
               abrirVueltas={(info, aplicar) => setDialogo({ tipo: 'vueltas', info, aplicar })}
+              rutas={(rutas.datos?.rutas ?? []).filter((r) => r.activo)}
             />
             {mes.liquidacion ? (
               <LiquidacionCooperativa

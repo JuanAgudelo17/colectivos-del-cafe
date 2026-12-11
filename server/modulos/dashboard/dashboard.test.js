@@ -29,7 +29,9 @@ test('el admin recibe en una sola petición lo mismo que las cuatro rutas por se
       async (ruta) => (await servidor.pedir('GET', ruta, admin.cookie)).cuerpo,
     ),
   );
-  assert.deepEqual(cuerpo, {
+  const { pendientes, ...resto } = cuerpo;
+  assert.ok(Array.isArray(pendientes));
+  assert.deepEqual(resto, {
     busetas: separado[0].busetas,
     conductores: separado[1].conductores,
     mantenimiento: separado[2].busetas,

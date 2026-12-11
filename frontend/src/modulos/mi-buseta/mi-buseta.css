@@ -1,11 +1,4 @@
-/* ---- Tu buseta + Estado, lado a lado en computador ---- */
-.mi-buseta-principal {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--separacion);
-  margin-bottom: 40px;
-}
-
+/* ---- Sin buseta asignada ---- */
 /* Tarjeta de la buseta: foto arriba, datos abajo */
 .mi-buseta-tarjeta {
   display: grid;
@@ -54,84 +47,6 @@
   object-fit: cover;
 }
 
-/* ---- Estado de un vistazo ---- */
-.mi-buseta-estado {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-  padding: 20px;
-}
-
-.mi-buseta-estado h2 {
-  font-size: var(--texto-sub);
-  font-weight: 500;
-  margin-bottom: 8px;
-}
-
-.mi-buseta-estado ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.mi-buseta-estado li + li {
-  border-top: 1px solid var(--linea);
-}
-
-.mi-buseta-estado a {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.mi-buseta-estado a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.mi-buseta-estado a > span:nth-child(2) {
-  display: flex;
-  flex-direction: column;
-}
-
-.mi-buseta-estado strong {
-  font-weight: 500;
-}
-
-.mi-buseta-estado small {
-  font-size: var(--texto-sm);
-  color: var(--pizarra);
-}
-
-.mi-buseta-indicador {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radio);
-  font-size: var(--texto-sm);
-  background: var(--niebla);
-}
-
-.mi-buseta-indicador-0 {
-  background: var(--critico-fondo);
-}
-
-.mi-buseta-indicador-1 {
-  background: var(--advertencia-fondo);
-}
-
-.mi-buseta-indicador-2 {
-  font-weight: 700;
-  color: var(--bien-texto);
-}
-
 /* ---- Requiere atención ---- */
 .mi-buseta-atencion {
   margin-bottom: 40px;
@@ -148,12 +63,6 @@
 
 #mantenimiento {
   scroll-margin-top: 80px;
-}
-
-@media (max-width: 900px) {
-  .mi-buseta-principal {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 640px) {
@@ -180,9 +89,6 @@
     font-size: var(--titulo-sm);
   }
 
-  .mi-buseta-principal {
-    margin-bottom: 32px;
-  }
 }
 
 /* ---- Propietario: todas sus busetas ---- */
@@ -293,5 +199,346 @@ button.mis-busetas-fila:hover {
 
   .mis-busetas-total [data-titulo]::before {
     color: var(--ceniza);
+  }
+}
+
+/* ---- Portada: la buseta y su mes en un solo bloque (negro, como el de Documentos) ---- */
+.mb-portada {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  margin-bottom: 16px;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.mb-portada-foto {
+  position: relative;
+  min-width: 0;
+  min-height: 280px;
+  overflow: hidden;
+}
+
+.mb-portada-foto .ilustracion,
+.mb-portada-foto img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mb-portada-cuerpo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+}
+
+.mb-rotulo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ceniza);
+}
+
+.mb-placa {
+  margin: 6px 0 2px;
+  font-size: var(--titulo);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.mb-placa span {
+  color: var(--ceniza);
+}
+
+.mb-detalle {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.mb-portada-mes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mb-portada-cifra {
+  font-size: var(--display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-portada-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 4px;
+}
+
+.mb-portada-datos > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.mb-portada-datos small {
+  font-size: var(--texto-caption);
+  color: var(--ceniza);
+}
+
+.mb-portada-datos strong {
+  font-size: var(--texto-sub);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-portada-enlace {
+  margin-top: 8px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mb-portada-mes:hover .mb-portada-enlace {
+  text-decoration-thickness: 2px;
+}
+
+/* ---- Estado: tres tarjetas (documentos, kilometraje, mantenimiento) ---- */
+.mb-estado {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.mb-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.mb-tarjeta:hover {
+  border-color: var(--negro);
+}
+
+.mb-tarjeta-cabeza {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.mb-tarjeta-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.mb-tarjeta-critico .mb-tarjeta-icono {
+  background: var(--critico-fondo);
+  color: var(--critico-texto);
+}
+
+.mb-tarjeta-advertencia .mb-tarjeta-icono {
+  background: var(--advertencia-fondo);
+  color: var(--advertencia-texto);
+}
+
+.mb-tarjeta-titulo {
+  font-weight: 600;
+}
+
+.mb-tarjeta-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--bien-texto);
+}
+
+.mb-tarjeta-critico .mb-tarjeta-estado {
+  color: var(--critico-texto);
+}
+
+.mb-tarjeta-advertencia .mb-tarjeta-estado {
+  color: var(--advertencia-texto);
+}
+
+.mb-tarjeta-info .mb-tarjeta-estado {
+  color: var(--pizarra);
+}
+
+.mb-cifra {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.mb-cifra strong {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-cifra strong small {
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.mb-cifra > small {
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.mb-cifra-grande strong {
+  font-size: var(--titulo);
+  letter-spacing: -0.01em;
+}
+
+.mb-documentos {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mb-anillo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.mb-anillo circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.mb-anillo-fondo {
+  stroke: var(--niebla-oscura);
+}
+
+.mb-anillo-lleno {
+  stroke: var(--negro);
+  stroke-linecap: round;
+}
+
+.mb-tarjeta-critico .mb-anillo-fondo {
+  stroke: var(--critico-fondo);
+}
+
+.mb-tarjeta-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--texto-sm);
+  color: var(--carbon);
+}
+
+.mb-barra {
+  display: block;
+  height: 6px;
+  border-radius: var(--pildora);
+  background: var(--niebla-oscura);
+  overflow: hidden;
+}
+
+.mb-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--negro);
+}
+
+.mb-tarjeta-advertencia .mb-barra span {
+  background: #d99a1e;
+}
+
+.mb-tarjeta-critico .mb-barra span {
+  background: var(--critico-texto);
+}
+
+.mb-tarjeta-accion {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .mb-portada {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mb-portada-foto {
+    aspect-ratio: 16 / 7;
+  }
+}
+
+@media (max-width: 900px) {
+  .mb-estado {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* En celular cada tarjeta es una fila: cifra a la izquierda, detalle a la derecha */
+  .mb-tarjeta {
+    gap: 10px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mb-portada-foto {
+    aspect-ratio: 16 / 9;
+  }
+
+  .mb-portada-cuerpo {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .mb-placa {
+    font-size: var(--titulo-sm);
+  }
+
+  .mb-portada-cifra {
+    font-size: var(--titulo);
+  }
+
+  .mb-portada-datos {
+    gap: 8px 20px;
+  }
+
+  .mb-cifra-grande strong {
+    font-size: var(--titulo-sm);
   }
 }

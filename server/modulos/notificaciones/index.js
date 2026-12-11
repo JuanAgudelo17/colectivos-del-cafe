@@ -5,7 +5,7 @@
 import router from './rutas.js';
 
 export { enviadorDesdeEntorno } from './envio.js';
-export { notificar, revisarRecordatorios } from './revisar.js';
+export { calcularPendientes, notificar, revisarRecordatorios } from './revisar.js';
 
 export default {
   ruta: '/notificaciones',

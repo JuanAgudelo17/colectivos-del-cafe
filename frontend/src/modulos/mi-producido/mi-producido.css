@@ -609,82 +609,162 @@
   }
 }
 
-/* ---- Mini resumen en el inicio del conductor (Mi buseta) ---- */
-.resumen-inicio {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 16px 32px;
-  margin-bottom: 24px;
-  padding: 20px 24px;
-  background: var(--negro);
-  color: var(--blanco);
+/* Mes cerrado con la liquidación de la cooperativa, sin días registrados */
+.mp-solo-liquidacion {
+  max-width: 460px;
+}
+
+/* ---- En qué se gastó (conductor y propietario) ---- */
+.eqsg {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--linea);
   border-radius: var(--radio);
-  text-decoration: none;
+  background: var(--blanco);
 }
 
-.resumen-inicio-titulo {
+.eqsg-barra {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-weight: 500;
+  height: 18px;
+  border-radius: var(--pildora);
+  background: var(--niebla-oscura);
+  overflow: hidden;
 }
 
-.resumen-inicio-titulo::first-letter {
-  text-transform: uppercase;
+.eqsg-barra span {
+  height: 100%;
 }
 
-.resumen-inicio small {
+.eqsg-barra span + span {
+  box-shadow: inset 1px 0 0 var(--blanco);
+}
+
+.eqsg-barra-queda {
+  background: var(--bien-texto);
+}
+
+.eqsg-leyenda-barra {
+  margin: -8px 0 0;
   font-size: var(--texto-sm);
-  font-weight: 400;
-  color: var(--ceniza);
+  color: var(--pizarra);
 }
 
-.resumen-inicio-cifras {
-  display: flex;
-  gap: 32px;
+.eqsg-leyenda-barra strong {
+  color: var(--bien-texto);
 }
 
-.resumen-inicio-cifras > span {
-  display: flex;
-  flex-direction: column;
+.eqsg-lista {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
 }
 
-.resumen-inicio-cifras strong {
-  font-size: var(--titulo-sm);
-  font-weight: 400;
+.eqsg-lista li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto 32px;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.eqsg-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.eqsg-nombre {
+  font-size: var(--texto-sm);
+  min-width: 0;
+}
+
+.eqsg-valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.resumen-inicio-enlace {
+.eqsg-parte {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.eqsg-parte::after {
+  content: '%';
+}
+
+.eqsg-pista {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: var(--pildora);
+  background: var(--niebla);
+  overflow: hidden;
+}
+
+.eqsg-pista span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.eqsg-totales {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.eqsg-totales div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eqsg-totales dt {
   font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.eqsg-totales dd {
+  margin: 0;
   font-weight: 500;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 760px) {
-  .resumen-inicio {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .resumen-inicio-cifras {
-    gap: 24px;
-  }
-
-  .resumen-inicio-cifras > span {
-    flex: 1;
-  }
-
-  .resumen-inicio-cifras strong {
-    font-size: var(--texto-sub);
-  }
+.eqsg-queda {
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
 }
 
-/* Mes cerrado con la liquidación de la cooperativa, sin días registrados */
-.mp-solo-liquidacion {
-  max-width: 460px;
+.eqsg-queda dt {
+  color: var(--ceniza);
+}
+
+.eqsg-queda dd {
+  font-size: var(--titulo-sm);
+}
+
+.eqsg-perdida dd {
+  color: #ff8a80;
+}
+
+.eqsg-guaca {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.eqsg-guaca strong {
+  color: var(--negro);
 }

@@ -13,6 +13,7 @@ const GASTOS = {
   valor_relevo: { nombre: 'Día de relevo', ayuda: 'Cada día que trabaja un reemplazo, todo incluido' },
   fondo_fijo_arriendo: { nombre: 'Fondo de reposición sin cupo', ayuda: 'Cada mes, en las busetas que pagan arriendo' },
   seguro_contractual: { nombre: 'Seguro contractual', ayuda: 'Cada mes, de febrero a julio' },
+  mensualidad: { nombre: 'Mensualidad', ayuda: 'La general; cada buseta puede tener la suya (en Mensualidades)' },
   porcentaje_empresa: { nombre: 'Administración (empresa)', ayuda: 'Sobre el producido', porcentaje: true },
   porcentaje_reposicion: { nombre: 'Fondo de reposición con cupo', ayuda: 'Sobre el producido', porcentaje: true },
 };
@@ -21,6 +22,7 @@ const GRUPOS = [
   { titulo: 'Nómina del conductor (cada mes)', claves: ['salario_conductor', 'prestaciones_conductor', 'seguridad_social_conductor'], total: true },
   { titulo: 'Otros fijos', claves: ['valor_relevo', 'fondo_fijo_arriendo', 'seguro_contractual'] },
   { titulo: 'Porcentajes', claves: ['porcentaje_empresa', 'porcentaje_reposicion'] },
+  { titulo: 'Mensualidad', claves: ['mensualidad'] },
 ];
 
 const aPorcentaje = (fraccion) => Math.round(fraccion * 10_000) / 100;

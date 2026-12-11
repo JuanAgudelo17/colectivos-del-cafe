@@ -5,5 +5,6 @@ export { DescargarExcel } from './DescargarExcel.jsx';
 export { DescargarPdf } from './DescargarPdf.jsx';
 export { LiquidacionCooperativa } from './LiquidacionCooperativa.jsx';
 export { ResumenMes } from './ResumenMes.jsx';
+export { lineasResumen } from './textos.js';
 
 export default { id: 'producido', titulo: 'Producido', icono: 'dinero', ruta: 'producido', Pagina: PaginaProducido };
