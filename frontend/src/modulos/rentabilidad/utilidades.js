@@ -48,3 +48,12 @@ export function porDia(meses, campo) {
 // Días trabajados de los meses con días registrados (sin los de liquidación).
 export const diasConRegistro = (meses) =>
   meses.filter((m) => !m.deLiquidacion).reduce((t, m) => t + m.diasTrabajados, 0);
+
+// Pesos en corto para etiquetas de gráficas: 1.539.000 → "1,5 M"; 885.580 → "886 mil".
+export function pesosCorto(valor) {
+  const v = Math.abs(valor);
+  const signo = valor < 0 ? '−' : '';
+  if (v >= 1_000_000) return `${signo}${(v / 1_000_000).toLocaleString('es-CO', { maximumFractionDigits: 1 })} M`;
+  if (v >= 1_000) return `${signo}${Math.round(v / 1_000)} mil`;
+  return `${signo}${v}`;
+}

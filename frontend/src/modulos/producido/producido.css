@@ -1,61 +1,5 @@
-.producido-herramientas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.producido-filtros {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.producido-filtros label {
-  min-width: 220px;
-}
-
 .selector-mes input {
   min-width: 200px;
-}
-
-/* En celular, los filtros a todo el ancho, como los botones de arriba. */
-@media (max-width: 640px) {
-  .producido-filtros {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .producido-filtros label,
-  .producido-filtros .selector-mes input {
-    min-width: 0;
-    width: 100%;
-  }
-}
-
-.producido-contexto {
-  margin-bottom: 24px;
-}
-
-.producido-contexto h2 {
-  margin-bottom: 4px;
-}
-
-.producido-contexto h2 span {
-  color: var(--pizarra);
-}
-
-.producido-contexto .detalle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.producido-contexto .aviso {
-  margin-top: 12px;
 }
 
 /* Cerrar el mes y avisarle al conductor, en una fila */
@@ -106,8 +50,8 @@
 /* Cuadrícula a la izquierda, resumen fijo a la derecha */
 .producido-cuerpo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
   align-items: start;
 }
 
@@ -128,7 +72,7 @@
 
 .cuadricula {
   width: 100%;
-  min-width: 740px;
+  min-width: 640px;
   border-collapse: collapse;
   font-size: var(--texto-sm);
 }
@@ -252,9 +196,8 @@
 }
 
 .col-acciones {
-  width: 150px;
-  padding: 0 12px !important;
-  white-space: nowrap;
+  width: 80px;
+  padding: 0 8px !important;
   text-align: left;
 }
 
@@ -645,27 +588,6 @@
   }
 }
 
-/* En celular las herramientas en una cuadrícula pareja, a todo el ancho */
-@media (max-width: 640px) {
-  .producido-herramientas {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
-
-  /* Se cuentan solo los botones: los diálogos y mensajes de error también son hijos. */
-  .producido-herramientas > button:last-of-type:nth-of-type(odd),
-  .producido-herramientas > .error {
-    grid-column: 1 / -1;
-  }
-
-  /* Los textos largos ("Liquidación de la cooperativa") bajan de línea en vez de cortarse. */
-  .producido-herramientas > button {
-    white-space: normal;
-    line-height: 1.25;
-  }
-}
-
 /* Conciliación planilla vs. cooperativa */
 .conciliacion {
   margin-top: 40px;
@@ -1004,4 +926,322 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--pizarra);
+}
+
+/* ---- Herramientas en grupos ---- */
+.prod-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.prod-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.prod-grupo-titulo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
+
+.prod-grupo-botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prod-grupo-botones > button {
+  min-height: 38px;
+  padding: 0 14px;
+  background: var(--blanco);
+  font-size: var(--texto-sm);
+}
+
+/* ---- Buseta (fichas) y mes ---- */
+.prod-filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.prod-filtros .fichas {
+  flex: 1;
+}
+
+.prod-filtros .selector-mes {
+  flex-shrink: 0;
+}
+
+/* ---- Encabezado del mes ---- */
+.prod-encabezado {
+  margin-bottom: 24px;
+  padding: 22px 24px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.prod-encabezado-cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.prod-encabezado-periodo {
+  margin: 0 0 2px;
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.prod-encabezado h2 {
+  margin: 0;
+  font-size: var(--titulo);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--blanco);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-encabezado h2 span {
+  font-size: var(--texto-sub);
+  font-weight: 400;
+  color: var(--ceniza);
+}
+
+.prod-encabezado-conductor {
+  margin: 6px 0 0;
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.prod-encabezado-conductor strong {
+  color: var(--blanco);
+  font-weight: 500;
+}
+
+.prod-estado {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: var(--pildora);
+  font-size: var(--texto-caption);
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgb(255 255 255 / 0.12);
+  color: var(--blanco);
+}
+
+.prod-estado-cerrado,
+.prod-estado-liquidacion {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.prod-cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 20px 0 0;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.prod-cifras > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: #111;
+}
+
+.prod-cifras dt {
+  font-size: var(--texto-caption);
+  color: var(--ceniza);
+}
+
+.prod-cifras dd {
+  margin: 0;
+  font-size: var(--texto-sub);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prod-cifras dd small {
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  color: var(--ceniza);
+}
+
+.prod-cifras > div > small {
+  font-size: var(--texto-caption);
+  color: var(--ceniza);
+}
+
+.prod-cifra-neto {
+  background: var(--blanco) !important;
+  color: var(--negro);
+}
+
+.prod-cifra-neto dt,
+.prod-cifra-neto > small {
+  color: var(--pizarra) !important;
+}
+
+.prod-cifra-neto dd {
+  color: var(--bien-texto);
+}
+
+.prod-cifra-perdida dd {
+  color: var(--critico-texto);
+}
+
+/* Avance del mes: lo registrado y una raya en "hoy" */
+.prod-avance {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.prod-avance > span:first-child {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--blanco);
+}
+
+.prod-avance-hoy {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: var(--turquesa);
+}
+
+.prod-faltan {
+  margin: 14px 0 0;
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.prod-faltan strong {
+  color: var(--turquesa);
+  font-weight: 600;
+}
+
+.prod-encabezado-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 16px;
+}
+
+.prod-encabezado-acciones:empty {
+  display: none;
+}
+
+/* Cerrar el mes y avisar, sobre el fondo negro */
+.prod-encabezado .boton-principal {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.prod-encabezado .boton-principal:disabled {
+  background: rgb(255 255 255 / 0.18);
+  color: var(--ceniza);
+}
+
+.prod-encabezado .boton-secundario-oscuro {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--blanco);
+}
+
+.prod-encabezado .boton-enlace,
+.prod-encabezado .cierre-mes-estado {
+  color: var(--blanco);
+}
+
+.prod-encabezado .detalle,
+.prod-encabezado .ok {
+  color: var(--ceniza);
+}
+
+.prod-encabezado .error {
+  color: #ffb4ad;
+}
+
+.prod-sin-conductor {
+  margin: -8px 0 24px;
+}
+
+@media (max-width: 640px) {
+  .prod-herramientas {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  /* En celular cada grupo en una fila que se corre de lado */
+  .prod-grupo-botones {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -14px;
+    padding: 0 14px 2px;
+    scrollbar-width: none;
+  }
+
+  .prod-grupo-botones > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .prod-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .prod-filtros .selector-mes input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .prod-encabezado {
+    padding: 18px 16px;
+  }
+
+  .prod-encabezado h2 {
+    font-size: var(--titulo-sm);
+  }
+
+  .prod-cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prod-cifras > div {
+    padding: 12px;
+  }
+
+  .prod-cifras dd {
+    font-size: var(--texto-base);
+  }
 }
