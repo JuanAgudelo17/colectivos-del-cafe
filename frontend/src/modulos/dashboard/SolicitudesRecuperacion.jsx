@@ -24,6 +24,11 @@ export function SolicitudesRecuperacion({ solicitudes, alAtender }) {
     }
   }
 
+  async function descartar(s) {
+    if (!window.confirm(`¿Quitar la solicitud de ${s.nombre}? Úsalo si ya lo resolviste de otra forma.`)) return;
+    if (await enviar(() => api(`/auth/solicitudes/${s.id}/descartar`, { method: 'POST' }))) alAtender();
+  }
+
   if (solicitudes.length === 0 && !credenciales) return null;
 
   return (
@@ -46,9 +51,14 @@ export function SolicitudesRecuperacion({ solicitudes, alAtender }) {
                 {s.telefono && ` · Tel. ${s.telefono}`}
               </p>
             </div>
-            <button type="button" className="boton-principal" disabled={enviando} onClick={() => generar(s)}>
-              Generar contraseña temporal
-            </button>
+            <span className="solicitud-acciones">
+              <button type="button" className="boton-principal" disabled={enviando} onClick={() => generar(s)}>
+                Generar contraseña temporal
+              </button>
+              <button type="button" className="boton-enlace" disabled={enviando} onClick={() => descartar(s)}>
+                Ya lo resolví
+              </button>
+            </span>
           </li>
         ))}
       </ul>

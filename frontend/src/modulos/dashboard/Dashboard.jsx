@@ -6,6 +6,7 @@ import { DOCUMENTOS, requiereAtencion } from '../../compartido/utilidades/docume
 import { fecha, fechaLargaHoy } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { EstadoMantenimiento, requiereAtencion as mantenimientoRequiereAtencion } from '../mantenimiento/index.js';
+import { ResumenFlota } from './ResumenFlota.jsx';
 import { SolicitudesRecuperacion } from './SolicitudesRecuperacion.jsx';
 import './dashboard.css';
 
@@ -56,6 +57,8 @@ export function Dashboard() {
       {error && <p className="error">{error}</p>}
 
       <SolicitudesRecuperacion solicitudes={datos?.solicitudes ?? []} alAtender={recargar} />
+
+      <ResumenFlota />
 
       {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 

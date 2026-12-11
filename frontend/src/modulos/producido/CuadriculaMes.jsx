@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../compartido/api.js';
 import { diasDelMes, hoyBogota, numero } from '../../compartido/utilidades/formato.js';
 import { COLUMNAS } from './planilla.js';
+import { revisarDia } from './revisarDia.js';
 
 // Mueve el foco a la misma columna de otra fila (Enter / flechas, como en Excel).
 function moverFoco(fila, col) {
@@ -41,7 +42,7 @@ function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta }) {
 
 // Un día: los valores guardados vienen del servidor; lo que se está editando
 // vive en `cambios` hasta que la fila se guarda (al salir de ella).
-function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, abrirVueltas }) {
+function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, abrirVueltas, otrosIngresos, tarifasPeaje }) {
   const [cambios, setCambios] = useState({});
   const [estado, setEstado] = useState({ tipo: 'listo' });
 
@@ -55,6 +56,16 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
 
   async function guardar(extra = {}) {
     const todo = { ...valores, relevo, ...extra };
+    // Si cambió alguna cifra y hay algo raro, se avisa y se pide confirmar (no se bloquea).
+    const cambioCifras = Object.keys({ ...cambios, ...extra }).some((c) => c !== 'relevo');
+    const avisos = cambioCifras ? revisarDia(todo, { otrosIngresos, tarifasPeaje }) : [];
+    if (
+      avisos.length &&
+      !window.confirm(`Revisa el día ${info.dia} antes de guardar:\n\n• ${avisos.join('\n• ')}\n\n¿Guardar igual?`)
+    ) {
+      setEstado({ tipo: 'revisar', mensaje: avisos.join(' ') });
+      return;
+    }
     setEstado({ tipo: 'guardando' });
     try {
       const mes = await api(`/producido/${busetaId}/${info.fecha}`, {
@@ -138,6 +149,7 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
         <span className={`estado-fila estado-${estado.tipo}`} title={estado.mensaje}>
           {estado.tipo === 'guardando' && 'Guardando…'}
           {estado.tipo === 'error' && '⚠ No se guardó'}
+          {estado.tipo === 'revisar' && 'Revisar · sin guardar'}
           {estado.tipo === 'listo' && hayCambios && 'Sin guardar'}
         </span>
       </td>
@@ -146,7 +158,7 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
 }
 
 // Cuadrícula del mes: un día por fila, como la planilla, con totales abajo.
-export function CuadriculaMes({ mes, alActualizar, abrirVueltas }) {
+export function CuadriculaMes({ mes, alActualizar, abrirVueltas, tarifasPeaje = [] }) {
   const porFecha = Object.fromEntries(mes.dias.map((d) => [d.fecha, d]));
   // Totales de los días que se ven (no del resumen: con la liquidación de la
   // cooperativa el resumen trae sus valores, que pueden ser otros).
@@ -185,6 +197,8 @@ export function CuadriculaMes({ mes, alActualizar, abrirVueltas }) {
               bloqueada={mes.cerrado}
               alActualizar={alActualizar}
               abrirVueltas={abrirVueltas}
+              otrosIngresos={mes.dias.filter((d) => d.fecha !== info.fecha && d.ingreso > 0).map((d) => Number(d.ingreso))}
+              tarifasPeaje={tarifasPeaje}
             />
           ))}
         </tbody>

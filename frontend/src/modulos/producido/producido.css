@@ -248,6 +248,11 @@
   color: var(--pizarra);
 }
 
+.estado-revisar {
+  color: var(--advertencia-texto);
+  font-weight: 600;
+}
+
 .estado-error {
   color: var(--critico-texto);
 }

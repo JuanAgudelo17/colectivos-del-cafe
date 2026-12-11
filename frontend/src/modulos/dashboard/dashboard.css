@@ -157,3 +157,267 @@
 .dashboard-pendientes h2 {
   margin: 0 0 12px;
 }
+
+/* ---- Resumen de la flota: el mes, los últimos meses y las que más producen ---- */
+.rf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.rf-cargando {
+  min-height: 240px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+}
+
+.rf-mes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 28px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.rf-rotulo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ceniza);
+}
+
+.rf-cifra {
+  margin-top: 6px;
+  font-size: var(--display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-sub {
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.rf-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+}
+
+.rf-datos dt {
+  font-size: var(--texto-caption);
+  color: var(--ceniza);
+}
+
+.rf-datos dd {
+  margin: 2px 0 0;
+  font-size: var(--texto-sub);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-negativo {
+  color: #ff8a80;
+}
+
+.rf-nota {
+  margin-top: 10px;
+  font-size: var(--texto-caption);
+  color: var(--ceniza);
+}
+
+.rf-meses,
+.rf-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.rf-meses-cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rf-meses-cabeza h2 {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: 600;
+}
+
+.rf-meses-cabeza a {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: inherit;
+}
+
+.rf-barras {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+  height: 150px;
+  margin: 0;
+  padding: 0;
+}
+
+.rf-barras li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.rf-barras small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.rf-barras-par {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.rf-barras-par span {
+  width: 40%;
+  max-width: 18px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+}
+
+.rf-barra-bruto,
+.rf-leyenda-bruto {
+  background: var(--ceniza);
+}
+
+.rf-barra-neto,
+.rf-leyenda-neto {
+  background: var(--negro);
+}
+
+.rf-barra-perdida {
+  background: var(--critico-texto);
+}
+
+.rf-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.rf-leyenda span {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.rf-leyenda-neto {
+  margin-left: 10px;
+}
+
+.rf-top-lista {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.rf-top-lista li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.rf-top-lista li:last-child {
+  border-bottom: 0;
+}
+
+.rf-top-puesto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.rf-top-lista li:first-child .rf-top-puesto {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.rf-top-buseta {
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.rf-top-buseta strong {
+  color: var(--negro);
+}
+
+.rf-top-valor {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indicadores en tarjetas blancas con borde (combinan con lo de arriba) */
+.indicador {
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+}
+
+@media (max-width: 1200px) {
+  .rf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rf-mes {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .rf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rf-mes {
+    padding: 22px;
+  }
+
+  .rf-cifra {
+    font-size: var(--titulo);
+  }
+}

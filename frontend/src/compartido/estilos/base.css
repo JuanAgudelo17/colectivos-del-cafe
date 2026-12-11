@@ -1112,3 +1112,117 @@ legend {
     grid-column: 2 / -1;
   }
 }
+
+/* ---- Usuarios: una tarjeta por persona ---- */
+.usuarios {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.us {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+
+.us-inactivo {
+  opacity: 0.6;
+}
+
+.us-cabeza {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.us-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--niebla-oscura);
+  font-weight: 600;
+}
+
+.us-avatar-propietario {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.us-nombre h3 {
+  margin: 0;
+  font-size: var(--texto-base);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.us-rol {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
+
+.us-etiquetas {
+  margin: -4px 0 0;
+}
+
+.us-datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+.us-datos dt {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.us-datos dd {
+  margin: 2px 0 0;
+  font-size: var(--texto-sm);
+}
+
+.us-busetas {
+  grid-column: 1 / -1;
+}
+
+.us-busetas dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.us-buseta {
+  padding: 2px 10px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: var(--texto-caption);
+  font-weight: 600;
+}
+
+.us-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+}

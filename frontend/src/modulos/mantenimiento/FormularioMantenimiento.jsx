@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { Campo, CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { hoyBogota } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { CampoKilometraje } from './CampoKilometraje.jsx';
@@ -79,21 +79,35 @@ export function FormularioMantenimiento({ busetaId, tipos, kmActual, inicial, al
     <form className="formulario" onSubmit={guardar} noValidate>
       {error && <p className="error">{error}</p>}
 
-      <Campo etiqueta="Qué se hizo" error={campos.tipo ?? campos.items}>
-        <select value={registro.tipo} onChange={(e) => cambiar('tipo', e.target.value)}>
+      <fieldset className="mant-elegir">
+        <legend>¿Qué se hizo?</legend>
+        <div className="mant-elegir-tipos">
           {opciones.map((t) => (
-            <option key={t.clave} value={t.clave}>
-              {t.nombre}
-            </option>
+            <label key={t.clave} className={registro.tipo === t.clave ? 'mant-elegir-tipo activo' : 'mant-elegir-tipo'}>
+              <input
+                type="radio"
+                name="tipo"
+                value={t.clave}
+                checked={registro.tipo === t.clave}
+                onChange={() => cambiar('tipo', t.clave)}
+              />
+              <strong>{t.nombre}</strong>
+              {(t.intervaloKm || t.intervaloMeses) && (
+                <small>
+                  Cada {[t.intervaloKm && `${t.intervaloKm.toLocaleString('es-CO')} km`, t.intervaloMeses && `${t.intervaloMeses} meses`].filter(Boolean).join(' o ')}
+                </small>
+              )}
+            </label>
           ))}
-        </select>
-      </Campo>
+        </div>
+        {(campos.tipo ?? campos.items) && <small className="error">{campos.tipo ?? campos.items}</small>}
+      </fieldset>
 
       {acompanantes.length > 0 && (
         <fieldset className="mantenimiento-tambien">
           <legend>También cambié</legend>
           {acompanantes.map((t) => (
-            <label key={t.clave} className="casilla">
+            <label key={t.clave} className={tambien.includes(t.clave) ? 'mant-ficha activo' : 'mant-ficha'}>
               <input
                 type="checkbox"
                 checked={tambien.includes(t.clave)}
@@ -125,7 +139,7 @@ export function FormularioMantenimiento({ busetaId, tipos, kmActual, inicial, al
         />
       </div>
 
-      <fieldset>
+      <fieldset className="mant-proximo">
         <legend>Próximo cambio</legend>
         <div className="fila">
           <CampoKilometraje

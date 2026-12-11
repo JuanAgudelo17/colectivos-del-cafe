@@ -30,7 +30,6 @@ export function PaginaRanking() {
   // Podio solo si hay tres con producido; si no, todo va en la lista.
   const podio = conProducido.length >= 3 ? conProducido.slice(0, 3) : [];
   const resto = busetas.filter((b) => !podio.includes(b));
-  const total = conProducido.reduce((t, b) => t + b.bruto, 0);
   const propias = busetas.filter((b) => b.propia);
 
   return (
@@ -54,23 +53,6 @@ export function PaginaRanking() {
           {propias.map((b) => (
             <TuPuesto key={b.id} buseta={b} busetas={conProducido} />
           ))}
-
-          <dl className="ranking-flota">
-            <div>
-              <dt>Producido de la flota</dt>
-              <dd>{pesos(total)}</dd>
-            </div>
-            <div>
-              <dt>Promedio por buseta</dt>
-              <dd>{pesos(Math.round(total / conProducido.length))}</dd>
-            </div>
-            <div>
-              <dt>Busetas con producido</dt>
-              <dd>
-                {conProducido.length} de {busetas.length}
-              </dd>
-            </div>
-          </dl>
 
           {podio.length > 0 && (
             <ol className="ranking-podio" aria-label="Las tres primeras">

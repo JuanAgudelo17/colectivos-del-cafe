@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Dialogo } from '../../compartido/ui/Dialogo.jsx';
-import { EstadoDocumento } from '../../compartido/ui/EstadoDocumento.jsx';
 import { Pestanas } from '../../compartido/ui/Pestanas.jsx';
 import { DOCUMENTOS } from '../../compartido/utilidades/documentos.js';
-import { pesos } from '../../compartido/utilidades/formato.js';
+import { pesos, textoDocumento } from '../../compartido/utilidades/formato.js';
 import { FILTROS_ACTIVO, opcionesActivo } from '../../compartido/utilidades/filtros.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { IntervalosMantenimiento } from '../mantenimiento/index.js';
 import { FormularioBuseta } from './FormularioBuseta.jsx';
+import { FotoBuseta } from './FotoBuseta.jsx';
 
 const NUEVA = {
   numeroInterno: '',
@@ -60,37 +60,71 @@ export function PaginaBusetas() {
         </p>
       )}
 
-      <ul className="lista">
-        {busetas?.map((b) => (
-          <li key={b.id} className={b.activo ? 'tarjeta item' : 'tarjeta item inactivo'}>
-            <div className="item-principal">
-              <div className="etiquetas">
-                <span className="etiqueta">{b.tieneCupo ? 'Con cupo' : 'Sin cupo'}</span>
-                {!b.activo && <span className="etiqueta etiqueta-oscura">Inactiva</span>}
-              </div>
-              <h3>
-                {b.numeroInterno} · {b.placa}
-              </h3>
-              <p className="detalle">{b.modelo ?? 'Sin modelo'}</p>
-              <p className="detalle">Conductor: {b.conductor?.nombre ?? 'sin asignar'}</p>
-              {b.propietario && <p className="detalle">Propietario: {b.propietario.nombre}</p>}
-              {!b.tieneCupo && <p className="detalle">Arriendo mensual: {pesos(b.valorArriendo)}</p>}
-              <div className="documentos">
-                {DOCUMENTOS.map(({ clave, nombre }) => (
-                  <EstadoDocumento key={clave} nombre={nombre} documento={b.documentos[clave]} compacto />
-                ))}
-              </div>
-            </div>
-            <div className="item-acciones">
-              <Link to={String(b.id)} className="boton-principal">
-                Hoja de vida
+      <ul className="flota">
+        {busetas?.map((b) => {
+          const docs = DOCUMENTOS.map((d) => ({ ...d, documento: b.documentos[d.clave] }));
+          const alDia = docs.filter((d) => d.documento.estado === 'vigente').length;
+          const vencidos = docs.filter((d) => d.documento.estado === 'vencido').length;
+          const porVencer = docs.filter((d) => d.documento.estado === 'por_vencer').length;
+          return (
+            <li key={b.id} className={b.activo ? 'ft' : 'ft ft-inactiva'}>
+              <Link to={String(b.id)} className="ft-foto" aria-label={`Hoja de vida de la ${b.numeroInterno}`}>
+                <FotoBuseta src={`/busetas/${b.id}/foto`} foto={b.foto} alt="" />
+                <span className="ft-numero">{b.numeroInterno}</span>
+                {!b.activo && <span className="ft-marca">Inactiva</span>}
               </Link>
-              <button type="button" className="boton-secundario-oscuro" onClick={() => setEditando(b)}>
-                Editar
-              </button>
-            </div>
-          </li>
-        ))}
+              <div className="ft-cuerpo">
+                <div className="ft-titulo">
+                  <strong>{b.placa}</strong>
+                  <span className="etiqueta">{b.tieneCupo ? 'Con cupo' : 'Sin cupo'}</span>
+                </div>
+                <p className="ft-modelo">{b.modelo ?? 'Modelo sin registrar'}</p>
+                <dl className="ft-personas">
+                  <div>
+                    <dt>Conductor</dt>
+                    <dd>{b.conductor?.nombre ?? <span className="sin-asignar">Sin asignar</span>}</dd>
+                  </div>
+                  <div>
+                    <dt>Propietario</dt>
+                    <dd>{b.propietario?.nombre ?? <span className="sin-asignar">Sin asignar</span>}</dd>
+                  </div>
+                  {!b.tieneCupo && (
+                    <div>
+                      <dt>Arriendo</dt>
+                      <dd>{pesos(b.valorArriendo)}</dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="ft-docs">
+                  <ol aria-label="Documentos">
+                    {docs.map(({ clave, nombre, documento }) => (
+                      <li key={clave} className={`ft-doc ft-doc-${documento.estado}`} title={`${nombre}: ${textoDocumento(documento)}`}>
+                        <span className="visualmente-oculto">
+                          {nombre}: {textoDocumento(documento)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <span className={vencidos ? 'ft-docs-texto ft-docs-vencido' : porVencer ? 'ft-docs-texto ft-docs-pronto' : 'ft-docs-texto'}>
+                    {vencidos
+                      ? `${vencidos} vencido${vencidos > 1 ? 's' : ''}`
+                      : porVencer
+                        ? `${porVencer} por vencer`
+                        : `${alDia} de ${docs.length} al día`}
+                  </span>
+                </div>
+              </div>
+              <div className="ft-acciones">
+                <Link to={String(b.id)} className="boton-principal">
+                  Hoja de vida
+                </Link>
+                <button type="button" className="boton-enlace" onClick={() => setEditando(b)}>
+                  Editar
+                </button>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       <Dialogo

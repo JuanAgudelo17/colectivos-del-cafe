@@ -64,52 +64,80 @@ export function PaginaConductores() {
         </p>
       )}
 
-      <ul className="lista">
-        {conductores?.map((c) => (
-          <li key={c.id} className={c.activo ? 'tarjeta item' : 'tarjeta item inactivo'}>
-            <div className="item-principal">
-              {(c.rol === 'propietario' || !c.activo || pidieronRecuperar.has(c.id) || c.debeCambiarPassword) && (
-                <div className="etiquetas">
-                  {c.rol === 'propietario' && <span className="etiqueta etiqueta-oscura">Propietario</span>}
+      <ul className="usuarios">
+        {conductores?.map((c) => {
+          const iniciales = c.nombre
+            .split(' ')
+            .slice(0, 2)
+            .map((p) => p[0])
+            .join('')
+            .toUpperCase();
+          const busetas =
+            c.rol === 'propietario'
+              ? c.busetasPropias.map((b) => b.numeroInterno)
+              : c.busetaNumeroInterno
+                ? [c.busetaNumeroInterno]
+                : [];
+          return (
+            <li key={c.id} className={c.activo ? 'us' : 'us us-inactivo'}>
+              <div className="us-cabeza">
+                <span className={c.rol === 'propietario' ? 'us-avatar us-avatar-propietario' : 'us-avatar'} aria-hidden="true">
+                  {iniciales}
+                </span>
+                <div className="us-nombre">
+                  <h3>{c.nombre}</h3>
+                  <span className="us-rol">{c.rol === 'propietario' ? 'Propietario' : 'Conductor'}</span>
+                </div>
+              </div>
+              {(!c.activo || pidieronRecuperar.has(c.id) || c.debeCambiarPassword) && (
+                <div className="etiquetas us-etiquetas">
                   {!c.activo && <span className="etiqueta etiqueta-oscura">Inactivo</span>}
-                  {pidieronRecuperar.has(c.id) && (
-                    <span className="etiqueta etiqueta-alerta">🔑 Pidió recuperar contraseña</span>
-                  )}
+                  {pidieronRecuperar.has(c.id) && <span className="etiqueta etiqueta-alerta">Pidió recuperar contraseña</span>}
                   {c.debeCambiarPassword && <span className="etiqueta">Contraseña temporal</span>}
                 </div>
               )}
-              <h3>{c.nombre}</h3>
-              <p className="detalle">
-                Usuario <code>{c.usuario}</code>
-              </p>
-              {c.rol === 'propietario' ? (
-                <p className="detalle">
-                  {c.busetasPropias.length === 0
-                    ? 'Sin busetas (se asignan en Busetas)'
-                    : `${c.busetasPropias.length === 1 ? 'Buseta' : 'Busetas'}: ${c.busetasPropias.map((b) => b.numeroInterno).join(', ')}`}
-                </p>
-              ) : (
-                <p className="detalle">
-                  Buseta: {c.busetaPlaca ? `${c.busetaNumeroInterno} · ${c.busetaPlaca}` : 'sin asignar'}
-                </p>
-              )}
-              {c.telefono && <p className="detalle">Tel. {c.telefono}</p>}
-            </div>
-            <div className="item-acciones">
-              <button type="button" className="boton-secundario-oscuro" onClick={() => setEditando(c)}>
-                Editar
-              </button>
-              <button
-                type="button"
-                className="boton-enlace"
-                disabled={restablecer.enviando}
-                onClick={() => restablecerPassword(c)}
-              >
-                Restablecer contraseña
-              </button>
-            </div>
-          </li>
-        ))}
+              <dl className="us-datos">
+                <div>
+                  <dt>Usuario</dt>
+                  <dd>
+                    <code>{c.usuario}</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Teléfono</dt>
+                  <dd>{c.telefono ?? <span className="sin-asignar">—</span>}</dd>
+                </div>
+                <div className="us-busetas">
+                  <dt>{c.rol === 'propietario' ? 'Busetas' : 'Buseta'}</dt>
+                  <dd>
+                    {busetas.length === 0 ? (
+                      <span className="sin-asignar">{c.rol === 'propietario' ? 'Se asignan en Busetas' : 'Sin asignar'}</span>
+                    ) : (
+                      busetas.map((n) => (
+                        <span key={n} className="us-buseta">
+                          {n}
+                        </span>
+                      ))
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <div className="us-acciones">
+                <button type="button" className="boton-secundario-oscuro" onClick={() => setEditando(c)}>
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  className="boton-enlace"
+                  disabled={restablecer.enviando}
+                  onClick={() => restablecerPassword(c)}
+                >
+                  Restablecer contraseña
+                </button>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       <Dialogo

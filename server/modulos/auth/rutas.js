@@ -7,7 +7,7 @@ import { autenticar, requiereRol, usuarioDeSesion } from '../../compartido/segur
 import { HASH_RELLENO, hashPassword, necesitaRehash, passwordNueva } from '../../compartido/seguridad/passwords.js';
 import { borrarCookieSesion, ponerCookieSesion } from '../../compartido/seguridad/sesion.js';
 import { limpiarFallos, minutosDeBloqueo, registrarFallo } from './intentos.js';
-import { crearSolicitud, listarPendientes } from './recuperacion.js';
+import { crearSolicitud, descartarSolicitud, listarPendientes } from './recuperacion.js';
 import { actualizarHash, buscarParaLogin, guardarPasswordPropia, obtenerHash } from './repositorio.js';
 
 const router = Router();
@@ -117,6 +117,16 @@ router.post('/recuperar', async (req, res) => {
 
 router.get('/solicitudes', autenticar, requiereRol('admin'), async (req, res) => {
   res.json({ solicitudes: await listarPendientes(req.app.locals.db) });
+});
+
+// El admin quita una solicitud que ya resolvió por otro lado (sin contraseña nueva).
+router.post('/solicitudes/:id/descartar', autenticar, requiereRol('admin'), async (req, res) => {
+  const db = req.app.locals.db;
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || !(await descartarSolicitud(db, id, req.usuario.id))) {
+    throw new ErrorHttp(404, 'La solicitud no existe o ya fue atendida');
+  }
+  res.json({ solicitudes: await listarPendientes(db) });
 });
 
 export default router;

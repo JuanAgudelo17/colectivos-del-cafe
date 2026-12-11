@@ -72,35 +72,6 @@
   color: var(--blanco);
 }
 
-/* ---- La flota en una línea ---- */
-.ranking-flota {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0 0 32px;
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-}
-
-.ranking-flota div {
-  padding: 14px 18px;
-}
-
-.ranking-flota div + div {
-  border-left: 1px solid var(--linea);
-}
-
-.ranking-flota dt {
-  font-size: var(--texto-caption);
-  color: var(--pizarra);
-}
-
-.ranking-flota dd {
-  margin: 2px 0 0;
-  font-size: var(--texto-sub);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---- Podio: segundo, primero (más alto) y tercero ---- */
 .ranking-podio {
   list-style: none;
@@ -312,15 +283,6 @@
 
   .ranking-tu-puesto-lugar strong {
     font-size: var(--titulo);
-  }
-
-  .ranking-flota {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ranking-flota div + div {
-    border-left: 0;
-    border-top: 1px solid var(--linea);
   }
 
   /* En celular el podio va en orden: 1, 2, 3 */
