@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { Campo, CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { Campo, CampoFecha, CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { diasDelMes, hoyBogota, numero, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { borrarConDeshacer } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Cada ruta da dos trayectos: ida (de la primera ciudad a la segunda) y regreso.
 // Proponen el peaje y la salida de las tarifas; se pueden corregir.
@@ -89,18 +91,25 @@ export function DigitarPlanillas({ mes, rutas, alActualizar }) {
     valorRef.current?.focus();
   }
 
-  async function quitar(p) {
-    if (!window.confirm(`¿Quitar la planilla de ${pesos(p.valor)} del día ${Number(p.fecha.slice(8))}?`)) return;
-    const r = await enviar(() => api(`/producido/${mes.buseta.id}/planillas/${p.id}`, { method: 'DELETE' }));
-    if (!r) return;
-    setPropias(r.planillas);
-    alActualizar(r.mes);
+  const [ocultas, setOcultas] = useState(() => new Set());
+  function quitar(p) {
+    const con = (si) => setOcultas((s) => { const n = new Set(s); if (si) n.add(p.id); else n.delete(p.id); return n; });
     setListo(null);
+    borrarConDeshacer({
+      texto: `Planilla de ${pesos(p.valor)} del día ${Number(p.fecha.slice(8))} quitada`,
+      alOcultar: () => con(true),
+      alMostrar: () => con(false),
+      accion: () => api(`/producido/${mes.buseta.id}/planillas/${p.id}`, { method: 'DELETE' }),
+      alHecho: (r) => {
+        setPropias(r.planillas);
+        alActualizar(r.mes);
+      },
+    });
   }
 
   // Días con planillas, el más reciente primero.
   const grupos = {};
-  for (const p of planillas) (grupos[p.fecha] ??= []).push(p);
+  for (const p of planillas.filter((x) => !ocultas.has(x.id))) (grupos[p.fecha] ??= []).push(p);
   const porDia = Object.entries(grupos).sort(([a], [b]) => b.localeCompare(a));
   const semana = Object.fromEntries(dias.map((d) => [d.fecha, d.semana]));
   const textoTrayecto = (p) =>
@@ -116,9 +125,8 @@ export function DigitarPlanillas({ mes, rutas, alActualizar }) {
         </p>
         {error && !Object.keys(campos).length && <p className="error">{error}</p>}
         <div className="fila">
-          <CampoTexto
+          <CampoFecha
             etiqueta="Fecha"
-            type="date"
             min={dias[0].fecha}
             max={hoy < ultimo ? hoy : ultimo}
             valor={datos.fecha}
@@ -171,7 +179,7 @@ export function DigitarPlanillas({ mes, rutas, alActualizar }) {
       </form>
 
       <section className="planillas-lista" aria-label="Planillas del mes">
-        {consulta.cargando && !consulta.datos && !propias && <p className="vacio">Cargando…</p>}
+        {consulta.cargando && !consulta.datos && !propias && <Esqueleto />}
         {consulta.datos && planillas.length === 0 && <p className="vacio">Todavía no hay planillas en este mes.</p>}
         {porDia.map(([fecha, lista]) => (
           <div key={fecha} className="planillas-dia">

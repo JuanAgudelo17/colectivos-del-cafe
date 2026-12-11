@@ -4,6 +4,7 @@ import { diasDelMes, hoyBogota, numero } from '../../compartido/utilidades/forma
 import { COLUMNAS } from './planilla.js';
 import { expandirAtajo, salidasDePeajes } from './atajos.js';
 import { revisarDia } from './revisarDia.js';
+import { confirmar } from '../../compartido/ui/avisos.js';
 
 // Mueve el foco a otra celda (Enter y flechas, como en Excel). Devuelve si existía.
 function moverFoco(fila, col) {
@@ -115,7 +116,12 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
     const avisos = cambioCifras ? revisarDia(todo, { otrosIngresos, tarifasPeaje }) : [];
     if (
       avisos.length &&
-      !window.confirm(`Revisa el día ${info.dia} antes de guardar:\n\n• ${avisos.join('\n• ')}\n\n¿Guardar igual?`)
+      !(await confirmar({
+        titulo: `Revisa el día ${info.dia} antes de guardar`,
+        texto: `• ${avisos.join('\n• ')}`,
+        aceptar: 'Guardar igual',
+        cancelar: 'Revisar',
+      }))
     ) {
       setEstado({ tipo: 'revisar', mensaje: avisos.join(' ') });
       return;

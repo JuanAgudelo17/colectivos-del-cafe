@@ -394,3 +394,76 @@
   position: sticky;
   bottom: 0;
 }
+
+/* Buseta nueva por pasos */
+.fb-pasos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.fb-pasos button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pizarra);
+  font: inherit;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+}
+
+.fb-pasos button:not(:disabled) {
+  cursor: pointer;
+}
+
+.fb-pasos span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: var(--blanco);
+}
+
+.fb-pasos .actual button {
+  color: var(--negro);
+}
+
+.fb-pasos .actual span,
+.fb-pasos .hecho span {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.fb-navegar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.fb-foto-vista {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: var(--niebla);
+}
+
+.fb-foto-vista .ilustracion,
+.fb-foto-vista img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

@@ -7,3 +7,5 @@ export default {
   router,
   restricciones: {},
 };
+
+export { estadosDeMensualidades } from './avisos.js';

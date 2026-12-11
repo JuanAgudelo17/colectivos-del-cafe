@@ -4,6 +4,7 @@ import { nombreMes, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useMesVigente } from '../../compartido/utilidades/useMesVigente.js';
 import './ranking.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Las busetas ordenadas por lo producido en el mes (sin descontar nada): el podio
 // con las tres primeras, dónde va la buseta propia y cuánto le falta para subir,
@@ -45,7 +46,7 @@ export function PaginaRanking() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {cargando && !vigente && <p className="vacio">Cargando…</p>}
+      {cargando && !vigente && <Esqueleto />}
       {nadie && <p className="vacio">Todavía no hay producido registrado en {nombreMes(periodo.anio, periodo.mes)}.</p>}
 
       {vigente && !nadie && (

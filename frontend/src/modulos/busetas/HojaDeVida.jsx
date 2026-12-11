@@ -11,6 +11,7 @@ import { FormularioBuseta } from './FormularioBuseta.jsx';
 import { FotoBuseta } from './FotoBuseta.jsx';
 import { SubirFoto } from './SubirFoto.jsx';
 import './busetas.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Hoja de vida de una buseta (admin): foto, datos, documentos, kilometraje y mantenimientos.
 export function HojaDeVida() {
@@ -22,7 +23,7 @@ export function HojaDeVida() {
   return (
     <>
       {error && <p className="error">{error}</p>}
-      {!datos && !error && <p className="vacio">Cargando…</p>}
+      {!datos && !error && <Esqueleto />}
 
       {buseta && (
         <>

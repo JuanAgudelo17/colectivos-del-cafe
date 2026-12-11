@@ -9,6 +9,8 @@
 //   Producido: si el admin cargó días en las últimas 24 h (solo al conductor).
 //   Cierre del mes: del 1 al 5, si el mes anterior tiene producido sin cerrar
 //   (solo a los admin): el primer día que se revise y otra vez el día 5.
+//   Mensualidad: a quien la paga, 3 días antes de vencer y cada semana si está vencida.
+//   Producido bajo (solo admin, semanal): últimos 3 días de una buseta bajo la meta.
 //   Pendientes (solo admin, una vez por semana): lo que falta para dejar todo al
 //   día (pendientes.js), en un solo aviso.
 //
@@ -85,6 +87,8 @@ function textoMantenimiento({ estado, kmRestantes, dias }) {
  * @param {Array<{busetaId, dias, desde, hasta, producido}>} [p.producidoNuevo]  días cargados en las últimas 24 h
  * @param {{anio, mes, busetas: Array<{busetaId, numeroInterno}>}} [p.porCerrar]  mes anterior con producido sin cerrar
  * @param {Array<{titulo}>} [p.pendientes]  lo que el admin tiene pendiente (pendientesDelAdmin)
+ * @param {Array<{busetaId, paga, actual, mesesVencidos, deuda}>} [p.mensualidades]  estado de cada mensualidad
+ * @param {Array<{busetaId, numeroInterno, meta, dias}>} [p.bajoMeta]  busetas con 3 días por debajo de la meta
  */
 // Agrega la buseta a la dirección (antes del #): el propietario puede tener varias.
 function conBuseta(url, busetaId) {
@@ -102,6 +106,8 @@ export function armarRecordatorios({
   producidoNuevo = [],
   porCerrar = null,
   pendientes = [],
+  mensualidades = [],
+  bajoMeta = [],
 }) {
   const admins = usuarios.filter((u) => u.rol === 'admin');
   const conductorDe = (busetaId) => usuarios.find((u) => u.rol === 'conductor' && u.busetaId === busetaId);
@@ -267,6 +273,48 @@ export function armarRecordatorios({
             ? `La ${numeros[0]} tiene producido de ${nombre} sin cerrar. Revísalo y toca "Cerrar el mes".`
             : `${enLista(numeros)} tienen producido de ${nombre} sin cerrar. Revísalos y toca "Cerrar el mes".`,
         url: `/admin/producido?busetaId=${porCerrar.busetas[0].busetaId}&anio=${anio}&mes=${mes}`,
+      });
+    }
+  }
+
+  // ---- Mensualidad: por vencer (3 días antes) y vencida (una vez por semana), a quien la paga
+  for (const m of mensualidades) {
+    const buseta = busetas.find((b) => b.id === m.busetaId);
+    if (!buseta) continue;
+    const quien = m.paga === 'propietario' ? propietarioDe(buseta) : conductorDe(buseta.id);
+    if (!quien) continue;
+    const url = m.paga === 'propietario' ? conBuseta('/conductor', buseta.id) : '/conductor';
+    if (m.mesesVencidos > 0) {
+      avisos.push({
+        usuarioId: quien.id,
+        clave: `mens:${buseta.id}:vencida:${semana}`,
+        tipo: 'mensualidad',
+        titulo: m.mesesVencidos === 1 ? 'Tienes la mensualidad vencida' : `Tienes ${m.mesesVencidos} mensualidades vencidas`,
+        cuerpo: `Debes ${pesos(m.deuda)} de la ${buseta.numeroInterno}.`,
+        url,
+      });
+    } else if (m.actual?.estado === 'pendiente' && diasEntre(hoy, m.actual.vence) <= 3) {
+      avisos.push({
+        usuarioId: quien.id,
+        clave: `mens:${buseta.id}:${m.actual.anio}-${m.actual.mes}:pronto`,
+        tipo: 'mensualidad',
+        titulo: `Tu mensualidad vence el ${fechaCorta(m.actual.vence)}`,
+        cuerpo: `${pesos(m.actual.valor)} de la ${buseta.numeroInterno}.`,
+        url,
+      });
+    }
+  }
+
+  // ---- Producido bajo (solo admin, una vez por semana por buseta)
+  for (const b of bajoMeta) {
+    for (const admin of admins) {
+      avisos.push({
+        usuarioId: admin.id,
+        clave: `bajo:${b.busetaId}:${semana}`,
+        tipo: 'producido',
+        titulo: `La ${b.numeroInterno} va por debajo de la meta`,
+        cuerpo: `Sus últimos 3 días: ${b.dias.map((d) => pesos(d.ingreso)).join(', ')}. La meta del día es ${pesos(b.meta)}.`,
+        url: `/admin/producido?busetaId=${b.busetaId}`,
       });
     }
   }

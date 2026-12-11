@@ -1,6 +1,8 @@
 import { hoyBogota } from '../../compartido/fecha.js';
 import { listarBusetas } from '../busetas/index.js';
 import { pendientesColpass } from '../colpass/index.js';
+import { estadosDeMensualidades } from '../mensualidades/index.js';
+import { busetasBajoMeta } from '../rentabilidad/index.js';
 import { parametrosDelMes, pendientesDeCierre } from '../producido/index.js';
 import { estadoDeLaFlota } from '../mantenimiento/index.js';
 import { enviadorDesdeEntorno } from './envio.js';
@@ -87,7 +89,11 @@ export async function revisarRecordatorios(db, { enviador = enviadorDesdeEntorno
     producidoCargadoDesde(db, 24),
     pendientesDeCierre(db, anterior.anio, anterior.mes),
   ]);
-  const pendientes = await calcularPendientes(db, { hoy, busetas, flota });
+  const [pendientes, mensualidades, bajoMeta] = await Promise.all([
+    calcularPendientes(db, { hoy, busetas, flota }),
+    estadosDeMensualidades(db, hoy),
+    busetasBajoMeta(db, hoy),
+  ]);
   return notificar(
     db,
     armarRecordatorios({
@@ -99,6 +105,8 @@ export async function revisarRecordatorios(db, { enviador = enviadorDesdeEntorno
       producidoNuevo,
       porCerrar: { ...anterior, busetas: porCerrar },
       pendientes,
+      mensualidades,
+      bajoMeta,
     }),
     { enviador },
   );

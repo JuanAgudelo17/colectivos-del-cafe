@@ -11,6 +11,8 @@ import { FormularioKilometraje } from './FormularioKilometraje.jsx';
 import { FormularioMantenimiento } from './FormularioMantenimiento.jsx';
 import { requiereAtencion, textoEstado } from './proximo.js';
 import './mantenimiento.css';
+import { avisar, borrarConDeshacer } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Kilometraje, estado de cada mantenimiento e historial de una buseta.
 // Lo usan el conductor (Mi buseta) y el admin (hoja de vida). Los permisos los
@@ -27,17 +29,25 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
 
   const alGuardar = (nueva) => {
     setActualizada({ ruta, hoja: nueva });
+    avisar(dialogo?.tipo === 'km' ? 'Kilometraje guardado' : 'Mantenimiento guardado');
     setDialogo(null);
   };
 
-  async function borrar(que, id, pregunta) {
-    if (!window.confirm(pregunta)) return;
-    const nueva = await borrado.enviar(() => api(`${ruta}/${que}/${id}`, { method: 'DELETE' }));
-    if (nueva) setActualizada({ ruta, hoja: nueva });
+  // Se esconde de una vez y se borra a los segundos, salvo que toque "Deshacer".
+  const [ocultos, setOcultos] = useState(() => new Set());
+  function borrar(que, id, texto) {
+    const con = (si) => setOcultos((s) => { const n = new Set(s); if (si) n.add(`${que}-${id}`); else n.delete(`${que}-${id}`); return n; });
+    borrarConDeshacer({
+      texto,
+      alOcultar: () => con(true),
+      alMostrar: () => con(false),
+      accion: () => api(`${ruta}/${que}/${id}`, { method: 'DELETE' }),
+      alHecho: (nueva) => setActualizada({ ruta, hoja: nueva }),
+    });
   }
 
   if (consulta.error) return <p className="error">{consulta.error}</p>;
-  if (!hoja) return <p className="vacio">Cargando mantenimiento…</p>;
+  if (!hoja) return <Esqueleto lineas={4} />;
 
   const alertas = hoja.estados.filter(requiereAtencion).sort((a, b) => (b.estado === 'vencido') - (a.estado === 'vencido'));
   const nuevoRegistro = (tipo) => setDialogo({ tipo: 'registro', inicial: { tipo } });
@@ -119,7 +129,7 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
           <p className="vacio">Aún no hay mantenimientos registrados.</p>
         ) : (
           <div className="mant-historial">
-            {porMes(hoja.registros).map(([mes, registros]) => (
+            {porMes(hoja.registros.filter((r) => !ocultos.has(`registros-${r.id}`))).map(([mes, registros]) => (
               <section key={mes} className="mant-historial-mes" aria-label={mes}>
                 <h3>{mes}</h3>
                 <ol>
@@ -148,7 +158,7 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
                             type="button"
                             className="boton-enlace"
                             disabled={borrado.enviando}
-                            onClick={() => borrar('registros', r.id, `¿Borrar el registro de ${r.tipoNombre} del ${fecha(r.fecha)}?`)}
+                            onClick={() => borrar('registros', r.id, `${r.tipoNombre} del ${fecha(r.fecha)} borrado`)}
                           >
                             Borrar
                           </button>
@@ -172,7 +182,7 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
           <details className="mantenimiento-lecturas">
             <summary>Últimos reportes de kilometraje</summary>
             <ul>
-              {hoja.lecturas.map((l) => (
+              {hoja.lecturas.filter((l) => !ocultos.has(`kilometraje-${l.id}`)).map((l) => (
                 <li key={l.id}>
                   <span className="numero">{fecha(l.fecha)}</span>
                   <strong className="numero">{kilometros(l.kilometraje)}</strong>
@@ -182,7 +192,7 @@ export function PanelMantenimiento({ busetaId, resumido = false }) {
                       type="button"
                       className="boton-enlace"
                       disabled={borrado.enviando}
-                      onClick={() => borrar('kilometraje', l.id, `¿Borrar el kilometraje del ${fecha(l.fecha)}?`)}
+                      onClick={() => borrar('kilometraje', l.id, `Kilometraje del ${fecha(l.fecha)} borrado`)}
                     >
                       Borrar
                     </button>

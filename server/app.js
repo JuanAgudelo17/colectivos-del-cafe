@@ -1,5 +1,6 @@
 import express from 'express';
 import { almacenDesdeEntorno } from './compartido/almacen.js';
+import { auditar } from './compartido/auditoria.js';
 import { ErrorHttp, traducirErrorBd } from './compartido/http/errores.js';
 import { registrarError } from './modulos/errores/index.js';
 import { enviadorDesdeEntorno } from './modulos/notificaciones/index.js';
@@ -19,6 +20,8 @@ export function crearApp({ db, almacen = almacenDesdeEntorno(), modulos = modulo
   // Las rutas se montan en un router propio para poder servirlas tanto en /api
   // (redirect de netlify.toml) como en /.netlify/functions/api (llamada directa).
   const api = express.Router();
+  // Historial de cambios: anota cada cambio que sale bien (ver compartido/auditoria.js).
+  api.use(auditar);
   for (const modulo of modulos) api.use(modulo.ruta, modulo.router);
 
   api.use((req, res) => {

@@ -11,6 +11,8 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { CATEGORIAS } from './categorias.js';
 import { FormularioFactura } from './FormularioFactura.jsx';
 import './facturas.css';
+import { borrarConDeshacer } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Facturas del mes (soporte de los gastos, con foto opcional). El conductor ve
 // y registra las de su buseta ("Mis facturas"); el admin, las de todas o las de
@@ -27,6 +29,21 @@ export function PaginaFacturas() {
   const ruta = `/facturas?anio=${periodo.anio}&mes=${periodo.mes}${busetaId ? `&busetaId=${busetaId}` : ''}`;
   const { datos, error, cargando, recargar } = useDatos(ruta);
   const facturas = datos?.facturas ?? [];
+  // Las descripciones que más se han usado este mes, por categoría (sugerencias al registrar).
+  const conteo = {};
+  for (const f of facturas) {
+    const de = (conteo[f.categoria] ??= {});
+    de[f.descripcion] = (de[f.descripcion] ?? 0) + 1;
+  }
+  const recientes = Object.fromEntries(
+    Object.entries(conteo).map(([c, de]) => [
+      c,
+      Object.entries(de)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([d]) => d),
+    ]),
+  );
   const porCategoria = Object.keys(CATEGORIAS)
     .map((c) => [c, facturas.filter((f) => f.categoria === c).reduce((t, f) => t + f.precio, 0)])
     .filter(([, total]) => total > 0);
@@ -61,7 +78,7 @@ export function PaginaFacturas() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto />}
 
       {datos && (
         <section className="facturas-resumen" aria-label="Total del mes">
@@ -103,8 +120,9 @@ export function PaginaFacturas() {
         <FormularioFactura
           busetas={esAdmin ? (busetas ?? []) : null}
           busetaInicial={busetaId}
-          alGuardar={(factura) => {
-            setNueva(false);
+          recientes={recientes}
+          alGuardar={(factura, { otra }) => {
+            if (!otra) setNueva(false);
             setPeriodo({ anio: Number(factura.fecha.slice(0, 4)), mes: Number(factura.fecha.slice(5, 7)) });
             recargar();
           }}
@@ -147,11 +165,17 @@ function Factura({ factura: f, esAdmin, alCambiar, alVer }) {
     await hacer(async () => api(`/facturas/${f.id}/foto`, { method: 'PUT', cuerpo: await comprimirImagen(archivo) }));
   }
 
+  const [oculta, setOculta] = useState(false);
   function borrar() {
-    if (!window.confirm(`¿Borrar la factura "${f.descripcion}" de ${pesos(f.precio)}?`)) return;
-    hacer(() => api(`/facturas/${f.id}`, { method: 'DELETE' }));
+    borrarConDeshacer({
+      texto: `Factura "${f.descripcion}" borrada`,
+      alOcultar: () => setOculta(true),
+      alMostrar: () => setOculta(false),
+      accion: () => hacer(() => api(`/facturas/${f.id}`, { method: 'DELETE' })),
+    });
   }
 
+  if (oculta) return null;
   return (
     <li className="factura">
       <div className="factura-datos">

@@ -121,3 +121,12 @@ test('con el mes cerrado no se agregan ni se cambian facturas', async () => {
   assert.equal((await pedir('DELETE', `/${id}`, admin)).status, 409);
   assert.equal((await pedir('POST', '', ana, { ...FACTURA, fecha: '2026-09-30' })).status, 201, 'otro mes sí');
 });
+
+test('el admin busca facturas por descripción; el conductor no', async () => {
+  const r = await servidor.pedir('GET', '/api/facturas/buscar?q=fren', admin.cookie);
+  assert.equal(r.status, 200);
+  assert.ok(Array.isArray(r.cuerpo.facturas));
+  assert.ok(r.cuerpo.facturas.every((f) => /fren/i.test(f.descripcion)));
+  assert.equal((await servidor.pedir('GET', '/api/facturas/buscar?q=fren', pedro.cookie)).status, 403);
+  assert.deepEqual((await servidor.pedir('GET', '/api/facturas/buscar?q=f', admin.cookie)).cuerpo.facturas, []);
+});

@@ -8,6 +8,8 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { FormularioConductor } from './FormularioConductor.jsx';
 import { tipoDe } from './tipos.js';
+import { confirmar } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 const NUEVO = {
   usuario: '',
@@ -33,7 +35,13 @@ export function PaginaConductores() {
   const conductores = datos?.conductores.filter(FILTROS_ACTIVO[filtro]);
 
   async function restablecerPassword(conductor) {
-    if (!window.confirm(`¿Generar una contraseña nueva para ${conductor.nombre}? La actual dejará de funcionar.`)) {
+    if (
+      !(await confirmar({
+        titulo: `¿Generar una contraseña nueva para ${conductor.nombre}?`,
+        texto: 'La actual dejará de funcionar.',
+        aceptar: 'Generar',
+      }))
+    ) {
       return;
     }
     const r = await restablecer.enviar(() =>
@@ -66,7 +74,7 @@ export function PaginaConductores() {
       />
 
       {(error || restablecer.error) && <p className="error">{error ?? restablecer.error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto tarjetas={4} />}
       {conductores?.length === 0 && (
         <p className="vacio">
           {datos.conductores.length === 0

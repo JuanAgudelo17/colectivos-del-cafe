@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoFecha } from '../../compartido/ui/Campos.jsx';
 import { fecha, hoyBogota, nombreMes, pesos } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { avisar, confirmar } from '../../compartido/ui/avisos.js';
 
 const mesLargo = (anio, mes) => nombreMes(anio, mes).replace(/^./, (l) => l.toUpperCase());
 const corto = (anio, mes) => nombreMes(anio, mes).slice(0, 3).replace(/^./, (l) => l.toUpperCase());
@@ -34,11 +35,13 @@ export function DialogoMes({ buseta, mes, alListo }) {
       }
       return true;
     });
-    if (ok) alListo();
+    if (!ok) return;
+    avisar(elegidos.size === 1 ? 'Pago registrado' : `${elegidos.size} pagos registrados`);
+    alListo();
   }
 
   async function quitarPago() {
-    if (!window.confirm(`¿Quitar el pago de ${mesLargo(mes.anio, mes.mes)}?`)) return;
+    if (!(await confirmar({ titulo: `¿Quitar el pago de ${mesLargo(mes.anio, mes.mes)}?`, aceptar: 'Quitar pago', peligro: true }))) return;
     if (await enviar(() => api(`${ruta}/pagos/${mes.pago.id}`, { method: 'DELETE' }))) alListo();
   }
 
@@ -87,7 +90,7 @@ export function DialogoMes({ buseta, mes, alListo }) {
               ))}
             </div>
           </fieldset>
-          <CampoTexto etiqueta="Fecha del pago" type="date" max={hoyBogota()} valor={dia} alCambiar={setDia} />
+          <CampoFecha etiqueta="Fecha del pago" max={hoyBogota()} valor={dia} alCambiar={setDia} />
           <button type="button" className="boton-principal" disabled={enviando || elegidos.size === 0} onClick={pagar}>
             {enviando
               ? 'Guardando…'

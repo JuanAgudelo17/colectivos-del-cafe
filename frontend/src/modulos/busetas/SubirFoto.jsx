@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { api } from '../../compartido/api.js';
 import { comprimirImagen } from '../../compartido/utilidades/imagenes.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { confirmar } from '../../compartido/ui/avisos.js';
 
 // Subir, cambiar o quitar la foto de una buseta (solo el admin).
 export function SubirFoto({ buseta, alCambiar }) {
@@ -19,7 +20,7 @@ export function SubirFoto({ buseta, alCambiar }) {
   }
 
   async function quitar() {
-    if (!window.confirm('¿Quitar la foto de esta buseta?')) return;
+    if (!(await confirmar({ titulo: '¿Quitar la foto de esta buseta?', aceptar: 'Quitar', peligro: true }))) return;
     const r = await enviar(() => api(`/busetas/${buseta.id}/foto`, { method: 'DELETE' }));
     if (r) alCambiar(r.buseta);
   }

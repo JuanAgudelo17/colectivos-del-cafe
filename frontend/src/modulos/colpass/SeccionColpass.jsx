@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoFecha } from '../../compartido/ui/Campos.jsx';
 import { Dialogo } from '../../compartido/ui/Dialogo.jsx';
 import { fecha, hoyBogota, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
@@ -8,6 +8,7 @@ import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { ConsultaPeajes, TotalPendiente } from './ConsultaPeajes.jsx';
 import { FormularioEntrega, ListaEntregas } from './Entregas.jsx';
 import './colpass.css';
+import { confirmar } from '../../compartido/ui/avisos.js';
 
 const inicioDelMes = () => `${hoyBogota().slice(0, 8)}01`;
 
@@ -134,9 +135,9 @@ function FechaColpass({ busetaId, actual, texto, alGuardar }) {
   return (
     <form className="formulario colpass-fecha" onSubmit={guardar} noValidate>
       {error && <p className="error">{error}</p>}
-      <CampoTexto
+      <CampoFecha
         etiqueta="Tiene Colpass desde"
-        type="date"
+        rapidos={['hoy']}
         max={hoyBogota()}
         valor={desde}
         alCambiar={setDesde}
@@ -159,7 +160,14 @@ function QuitarColpass({ buseta, alQuitar }) {
   const { enviando, error, enviar } = useEnvio();
 
   async function quitar() {
-    if (!window.confirm(`¿Quitar el Colpass de la ${buseta.numeroInterno}? Las entregas hechas se conservan.`)) {
+    if (
+      !(await confirmar({
+        titulo: `¿Quitar el Colpass de la ${buseta.numeroInterno}?`,
+        texto: 'Las entregas hechas se conservan.',
+        aceptar: 'Quitar',
+        peligro: true,
+      }))
+    ) {
       return;
     }
     const r = await enviar(() => api(`/colpass/${buseta.id}`, { method: 'DELETE' }).then(() => true));

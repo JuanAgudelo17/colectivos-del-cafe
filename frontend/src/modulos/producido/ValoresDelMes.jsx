@@ -3,6 +3,7 @@ import { api } from '../../compartido/api.js';
 import { CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { numero, pesos } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { avisar } from '../../compartido/ui/avisos.js';
 
 // Lo que se puede cambiar en un mes de una buseta (reemplaza el valor general
 // solo ahí). `cuando`: si aplica según la buseta.
@@ -63,6 +64,7 @@ export function ValoresDelMes({ mes, alActualizar, alCerrar }) {
       api(`/producido/${buseta.id}/valores`, { method: 'PUT', cuerpo: { anio: mes.anio, mes: mes.mes, valores: cuerpo } }),
     );
     if (r) {
+      avisar('Valores del mes guardados');
       alActualizar(r);
       alCerrar();
     }

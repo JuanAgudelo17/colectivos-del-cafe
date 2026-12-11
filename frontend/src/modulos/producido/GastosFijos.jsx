@@ -4,6 +4,8 @@ import { CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { nombreMes, numero, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { avisar, confirmar } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Los gastos fijos del cálculo del mes, como en la liquidación de la cooperativa.
 const GASTOS = {
@@ -48,7 +50,7 @@ export function GastosFijos({ periodo, alGuardar }) {
   const consulta = useDatos('/producido/gastos-fijos');
   const [propios, setPropios] = useState(null);
   const gastos = propios ?? consulta.datos?.gastos;
-  if (!gastos) return <p className="vacio">{consulta.error ?? 'Cargando…'}</p>;
+  if (!gastos) return consulta.error ? <p className="error">{consulta.error}</p> : <Esqueleto lineas={6} />;
 
   const vigenciasDe = (clave) => gastos.filter((g) => g.clave === clave);
   const actualizar = (nuevos) => {
@@ -114,10 +116,18 @@ function GastoFijo({ clave, vigencias, periodo, alActualizar }) {
     if (!r) return;
     setEditando(false);
     alActualizar(r.gastos);
+    avisar(`${nombre} guardado`);
   }
 
   async function quitar(v) {
-    if (!window.confirm(`¿Quitar el cambio desde ${textoMes(v.vigenteDesde)}? Vuelve a regir el valor anterior.`)) return;
+    if (
+      !(await confirmar({
+        titulo: `¿Quitar el cambio desde ${textoMes(v.vigenteDesde)}?`,
+        texto: 'Vuelve a regir el valor anterior.',
+        aceptar: 'Quitar',
+      }))
+    )
+      return;
     const r = await enviar(() => api(`/producido/gastos-fijos/${v.id}`, { method: 'DELETE' }));
     if (r) alActualizar(r.gastos);
   }

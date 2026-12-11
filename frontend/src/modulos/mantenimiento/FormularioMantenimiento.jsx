@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoFecha, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { hoyBogota } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { CampoKilometraje } from './CampoKilometraje.jsx';
@@ -122,9 +122,8 @@ export function FormularioMantenimiento({ busetaId, tipos, kmActual, inicial, al
       )}
 
       <div className="fila">
-        <CampoTexto
+        <CampoFecha
           etiqueta="Fecha"
-          type="date"
           max={hoy}
           valor={registro.fecha}
           alCambiar={(v) => cambiar('fecha', v)}
@@ -148,9 +147,9 @@ export function FormularioMantenimiento({ busetaId, tipos, kmActual, inicial, al
             alCambiar={(v) => cambiarProximo('proximoKm', v)}
             error={campos.proximoKm ?? campos['items.0.proximoKm']}
           />
-          <CampoTexto
+          <CampoFecha
             etiqueta="O antes del"
-            type="date"
+            rapidos={['anio']}
             valor={registro.proximaFecha}
             alCambiar={(v) => cambiarProximo('proximaFecha', v)}
             error={campos.proximaFecha ?? campos['items.0.proximaFecha']}

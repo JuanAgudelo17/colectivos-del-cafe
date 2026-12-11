@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoFecha, CampoPesos } from '../../compartido/ui/Campos.jsx';
 import { IconoEstado } from '../../compartido/ui/Iconos.jsx';
 import { hoyBogota, nombreMes, pesos } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { NOMINA, OPERATIVOS, netoCalculado } from './liquidacion.js';
+import { avisar } from '../../compartido/ui/avisos.js';
 
 const VACIA = Object.fromEntries([...OPERATIVOS, ...NOMINA].map(([clave]) => [clave, null]));
 const delTexto = (anioMes) => nombreMes(Number(anioMes.slice(0, 4)), Number(anioMes.slice(5, 7)));
@@ -118,7 +119,9 @@ export function FormularioLiquidacion({ mes, alGuardar }) {
         cuerpo: { ...datos, anio: mes.anio, mes: mes.mes },
       }),
     );
-    if (r) alGuardar(r);
+    if (!r) return;
+    avisar('Liquidación guardada: el mes quedó cerrado');
+    alGuardar(r);
   }
 
   const grupo = (titulo, lista) => (
@@ -163,9 +166,8 @@ export function FormularioLiquidacion({ mes, alGuardar }) {
       {error && <p className="error">{error}</p>}
       <div className="liquidacion-cabeza">
         <CampoPesos etiqueta="Total bruto" valor={datos.totalBruto} alCambiar={cambiar('totalBruto')} error={campos.totalBruto} />
-        <CampoTexto
+        <CampoFecha
           etiqueta="Fecha de la liquidación"
-          type="date"
           valor={datos.fecha ?? ''}
           alCambiar={cambiar('fecha')}
           error={campos.fecha}

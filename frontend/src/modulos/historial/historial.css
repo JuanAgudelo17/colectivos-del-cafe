@@ -1,0 +1,138 @@
+.hist-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.hist-dia + .hist-dia {
+  margin-top: 28px;
+}
+
+.hist-dia h2 {
+  margin: 0 0 10px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
+
+.hist-dia ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.hist-cambio {
+  display: grid;
+  grid-template-columns: 64px 32px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 16px;
+}
+
+.hist-cambio + .hist-cambio {
+  border-top: 1px solid var(--linea);
+}
+
+.hist-hora {
+  padding-top: 6px;
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--niebla);
+}
+
+.hist-cuerpo p {
+  margin: 0;
+}
+
+.hist-resumen {
+  font-weight: 500;
+}
+
+.hist-quien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px !important;
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.hist-buseta,
+.hist-tipo {
+  padding: 1px 8px;
+  border-radius: var(--pildora);
+  font-weight: 600;
+}
+
+.hist-buseta {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.hist-tipo {
+  border: 1px solid var(--linea);
+}
+
+.hist-ver {
+  margin-top: 6px;
+  padding: 0;
+  font-size: var(--texto-caption);
+}
+
+.hist-detalle {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  background: var(--niebla);
+  font-size: var(--texto-caption);
+}
+
+.hist-detalle div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.hist-detalle dt {
+  color: var(--pizarra);
+}
+
+.hist-detalle dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .hist-cambio {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .hist-hora {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0;
+  }
+
+  .hist-detalle div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
