@@ -163,7 +163,7 @@ export function PaginaProducido() {
               mes={mes}
               alActualizar={alActualizar}
               abrirVueltas={(info, aplicar) => setDialogo({ tipo: 'vueltas', info, aplicar })}
-              tarifasPeaje={(rutas.datos?.rutas ?? []).filter((r) => r.activo).map((r) => r.peajeTrayecto)}
+              rutas={(rutas.datos?.rutas ?? []).filter((r) => r.activo)}
             />
             {mes.liquidacion ? (
               <LiquidacionCooperativa

@@ -122,6 +122,8 @@
   overflow-x: auto;
   border: 1px solid var(--linea);
   border-radius: var(--radio);
+  /* Al pasar de celda con el teclado, que no quede tapada por la columna del día */
+  scroll-padding-inline-start: 72px;
 }
 
 .cuadricula {
@@ -151,8 +153,26 @@
 
 .cuadricula tbody th,
 .cuadricula tbody td {
+  position: relative;
   border-bottom: 1px solid var(--linea);
   padding: 0;
+}
+
+/* Atajo al escribir: "84" en peajes → "= $ 84.800" */
+.celda-atajo {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  padding: 0 6px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 1;
 }
 
 .cuadricula tbody tr:nth-child(7n) th,
