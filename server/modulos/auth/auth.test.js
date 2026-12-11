@@ -33,6 +33,7 @@ test('login correcto devuelve el usuario y una cookie segura', async () => {
       nombre: 'Nombre pedro',
       rol: 'conductor',
       busetaId: 1,
+      busetaAsignada: 1,
       debeCambiarPassword: false,
     },
   });
