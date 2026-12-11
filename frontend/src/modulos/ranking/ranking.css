@@ -1,34 +1,247 @@
-.ranking-filtros {
-  margin-bottom: 32px;
-}
-
 .ranking-filtros .selector-mes {
-  max-width: 260px;
+  min-width: 220px;
 }
 
+.ranking-rotulo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ceniza);
+}
+
+/* ---- Tu buseta: dónde va y cuánto le falta (cuadro negro) ---- */
+.ranking-tu-puesto {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px 40px;
+  margin-bottom: 16px;
+  padding: 24px 28px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.ranking-tu-puesto-lugar {
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-tu-puesto-lugar strong {
+  font-size: var(--display);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-tu-puesto-lugar > span:last-child {
+  color: var(--ceniza);
+}
+
+.ranking-tu-puesto-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 36px;
+}
+
+.ranking-tu-puesto-datos > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.ranking-tu-puesto-datos small {
+  font-size: var(--texto-caption);
+  color: var(--ceniza);
+}
+
+.ranking-tu-puesto-datos strong {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-tu-puesto-datos p {
+  flex-basis: 100%;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  font-size: var(--texto-sm);
+  color: var(--blanco);
+}
+
+/* ---- La flota en una línea ---- */
+.ranking-flota {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 32px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.ranking-flota div {
+  padding: 14px 18px;
+}
+
+.ranking-flota div + div {
+  border-left: 1px solid var(--linea);
+}
+
+.ranking-flota dt {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.ranking-flota dd {
+  margin: 2px 0 0;
+  font-size: var(--texto-sub);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Podio: segundo, primero (más alto) y tercero ---- */
+.ranking-podio {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.ranking-escalon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px 20px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  text-align: center;
+}
+
+.ranking-escalon-1 {
+  order: 2;
+  padding-top: 36px;
+  padding-bottom: 32px;
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.ranking-escalon-2 {
+  order: 1;
+  padding-top: 28px;
+}
+
+.ranking-escalon-3 {
+  order: 3;
+}
+
+.ranking-medalla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  font-size: var(--texto-sub);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-escalon-1 .ranking-medalla {
+  width: 52px;
+  height: 52px;
+  border-color: var(--blanco);
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.ranking-escalon-buseta {
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.ranking-escalon-buseta strong {
+  margin-right: 4px;
+  font-size: var(--texto-base);
+  color: var(--negro);
+}
+
+.ranking-escalon-1 .ranking-escalon-buseta,
+.ranking-escalon-1 .ranking-escalon-detalle {
+  color: var(--ceniza);
+}
+
+.ranking-escalon-1 .ranking-escalon-buseta strong {
+  color: var(--blanco);
+}
+
+.ranking-escalon-cifra {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-escalon-1 .ranking-escalon-cifra {
+  font-size: var(--titulo);
+}
+
+.ranking-escalon-detalle {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.ranking-escalon-propia:not(.ranking-escalon-1) {
+  border-color: var(--negro);
+  box-shadow: inset 0 0 0 1px var(--negro);
+}
+
+.ranking-tuya {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: var(--texto-caption);
+  font-weight: 600;
+}
+
+.ranking-escalon-1 .ranking-tuya {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+/* ---- El resto, en lista ---- */
 .ranking-lista {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 760px;
   border-top: 1px solid var(--negro);
 }
 
 .ranking-fila {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 16px;
   padding: 16px 0;
   border-bottom: 1px solid var(--linea);
 }
 
-/* La buseta del conductor que mira: fondo gris para encontrarla rápido */
+/* La buseta propia: fondo gris para encontrarla rápido */
 .ranking-propia {
-  background: var(--niebla);
   padding-left: 12px;
   padding-right: 12px;
   border-radius: var(--radio);
+  background: var(--niebla);
 }
 
 .ranking-puesto {
@@ -38,15 +251,9 @@
   width: 40px;
   height: 40px;
   border: 1px solid var(--linea);
-  border-radius: var(--radio);
+  border-radius: 50%;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.ranking-primero {
-  background: var(--negro);
-  border-color: var(--negro);
-  color: var(--blanco);
 }
 
 .ranking-buseta {
@@ -55,6 +262,11 @@
   align-items: center;
   gap: 4px 8px;
   min-width: 0;
+  color: var(--pizarra);
+}
+
+.ranking-buseta strong {
+  color: var(--negro);
 }
 
 .ranking-datos {
@@ -74,13 +286,14 @@
 .ranking-datos small {
   font-size: var(--texto-sm);
   color: var(--pizarra);
+  white-space: nowrap;
 }
 
 .ranking-pista {
   grid-column: 2 / -1;
   height: 6px;
   background: var(--niebla-oscura);
-  border-radius: 3px;
+  border-radius: var(--pildora);
   overflow: hidden;
 }
 
@@ -88,9 +301,75 @@
   display: block;
   height: 100%;
   background: var(--carbon);
-  border-radius: 3px;
+  border-radius: inherit;
 }
 
-.ranking-primero ~ .ranking-pista span {
-  background: var(--negro);
+@media (max-width: 760px) {
+  .ranking-tu-puesto {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .ranking-tu-puesto-lugar strong {
+    font-size: var(--titulo);
+  }
+
+  .ranking-flota {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ranking-flota div + div {
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  /* En celular el podio va en orden: 1, 2, 3 */
+  .ranking-podio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ranking-escalon {
+    order: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 14px;
+    padding: 16px;
+    text-align: left;
+  }
+
+  .ranking-escalon-1 {
+    padding: 18px 16px;
+  }
+
+  .ranking-medalla {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .ranking-escalon-cifra,
+  .ranking-escalon-1 .ranking-escalon-cifra {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: var(--texto-sub);
+    text-align: right;
+  }
+
+  .ranking-escalon-detalle {
+    grid-column: 2 / -1;
+  }
+
+  .ranking-tuya {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .ranking-escalon:has(.ranking-tuya) .ranking-escalon-detalle {
+    grid-column: 2;
+  }
+
+  .ranking-datos small {
+    white-space: normal;
+  }
 }
