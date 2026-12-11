@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { ErrorHttp } from '../../compartido/http/errores.js';
 import { validar } from '../../compartido/http/validacion.js';
 import { hoyBogota, mesActualBogota } from '../../compartido/fecha.js';
 import { ROLES_BUSETA, alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
@@ -76,9 +77,10 @@ router.get('/mia', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) =>
 
 // ---- Propietario: el resumen de todas sus busetas -------------------------------
 // Producido y utilidad del mes actual y del año de cada buseta suya, y la suma.
-router.get('/mis-busetas', autenticar, requiereRol('propietario'), async (req, res) => {
+router.get('/mis-busetas', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) => {
   const db = req.app.locals.db;
   const mesActual = mesActualBogota();
+  if (!req.usuario.busetas?.length) throw new ErrorHttp(403, 'No tienes busetas como dueño');
   const suyas = new Set(req.usuario.busetas.map((b) => b.id));
   const { resultado } = await calcularAnio(db, mesActual.anio, mesActual, (b) => suyas.has(b.id));
   const cifras = (m) => (m ? { bruto: m.bruto, neto: m.neto } : { bruto: 0, neto: 0 });

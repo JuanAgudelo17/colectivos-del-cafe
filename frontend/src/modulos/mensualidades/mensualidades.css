@@ -318,3 +318,156 @@
     border-top: 1px solid var(--linea);
   }
 }
+
+/* Mes que no se cobra */
+.mb-mes-libre {
+  border-color: transparent;
+  background: var(--niebla);
+  color: var(--ceniza);
+  text-decoration: line-through;
+}
+
+/* ---- Diálogo de un mes ---- */
+.dmes-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.dmes-cabeza span,
+.dmes-cabeza small {
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.dmes-cabeza strong {
+  font-size: var(--titulo-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dmes-vencida small {
+  color: #ff8a80;
+}
+
+.dmes-meses,
+.mcob {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dmes-meses legend,
+.mcob legend {
+  margin-bottom: 8px;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.dmes-meses > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dmes-mes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 76px;
+  padding: 8px 10px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.dmes-mes input,
+.mcob-mes input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dmes-mes small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.dmes-mes.activo {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.dmes-mes.activo small {
+  color: var(--ceniza);
+}
+
+.dmes-libre {
+  align-self: center;
+}
+
+/* ---- Calendario: meses que se cobran ---- */
+.mcob-anio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.mcob-anio .boton-icono {
+  border: 1px solid var(--linea);
+  color: var(--negro);
+}
+
+.mcob-meses {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mcob-mes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border: 1px dashed var(--ceniza);
+  border-radius: var(--radio);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--pizarra);
+  cursor: pointer;
+}
+
+.mcob-mes.activo {
+  border: 1px solid var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.mcob-mes.antes {
+  border-color: transparent;
+  background: var(--niebla);
+  color: var(--ceniza);
+  cursor: default;
+}
+
+.mcob-mes:has(input:focus-visible),
+.dmes-mes:has(input:focus-visible) {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .mcob-meses {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

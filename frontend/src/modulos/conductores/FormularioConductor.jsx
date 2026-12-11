@@ -3,11 +3,13 @@ import { api } from '../../compartido/api.js';
 import { CampoSeleccion, CampoTexto, Interruptor } from '../../compartido/ui/Campos.jsx';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { TIPOS, tipoDe } from './tipos.js';
 
 export function FormularioConductor({ inicial, alGuardar }) {
   const [conductor, setConductor] = useState({
     ...inicial,
     rol: inicial.rol ?? 'conductor',
+    tambienPropietario: inicial.tambienPropietario ?? false,
     cedula: inicial.cedula ?? '',
     telefono: inicial.telefono ?? '',
   });
@@ -23,8 +25,8 @@ export function FormularioConductor({ inicial, alGuardar }) {
 
   async function guardar(evento) {
     evento.preventDefault();
-    const { usuario, nombre, cedula, telefono, busetaId, activo, rol } = conductor;
-    const cuerpo = { usuario, nombre, cedula, telefono, busetaId, rol };
+    const { usuario, nombre, cedula, telefono, busetaId, activo, rol, tambienPropietario } = conductor;
+    const cuerpo = { usuario, nombre, cedula, telefono, busetaId, rol, tambienPropietario };
     const resultado = await enviar(() =>
       esNuevo
         ? api('/conductores', { method: 'POST', cuerpo })
@@ -39,22 +41,22 @@ export function FormularioConductor({ inicial, alGuardar }) {
 
       <fieldset className="tipo-usuario">
         <legend>Tipo de usuario</legend>
-        {[
-          ['conductor', 'Conductor', 'Maneja una buseta'],
-          ['propietario', 'Propietario', 'Dueño de una o varias busetas'],
-        ].map(([valor, texto, ayuda]) => (
-          <label key={valor} className={conductor.rol === valor ? 'tipo-usuario-opcion activo' : 'tipo-usuario-opcion'}>
-            <input
-              type="radio"
-              name="rol"
-              value={valor}
-              checked={conductor.rol === valor}
-              onChange={() => cambiar('rol')(valor)}
-            />
-            <strong>{texto}</strong>
-            <small>{ayuda}</small>
-          </label>
-        ))}
+        {TIPOS.map(({ valor, texto, ayuda, rol, tambienPropietario }) => {
+          const activo = tipoDe(conductor) === valor;
+          return (
+            <label key={valor} className={activo ? 'tipo-usuario-opcion activo' : 'tipo-usuario-opcion'}>
+              <input
+                type="radio"
+                name="tipo"
+                value={valor}
+                checked={activo}
+                onChange={() => setConductor((c) => ({ ...c, rol, tambienPropietario }))}
+              />
+              <strong>{texto}</strong>
+              <small>{ayuda}</small>
+            </label>
+          );
+        })}
       </fieldset>
 
       <CampoTexto
@@ -98,12 +100,13 @@ export function FormularioConductor({ inicial, alGuardar }) {
           vacio="Sin asignar"
           error={campos.busetaId}
         />
-      ) : (
+      ) : null}
+      {conductor.rol === 'propietario' || conductor.tambienPropietario ? (
         <p className="ayuda">
-          Las busetas del propietario se asignan en <strong>Busetas</strong> (campo “Propietario”). Ve lo mismo que el
+          Las busetas de las que es dueño se asignan en <strong>Busetas</strong> (campo “Propietario”). Ve lo mismo que el
           conductor de cada una y puede registrar facturas.
         </p>
-      )}
+      ) : null}
 
       {!esNuevo && (
         <Interruptor

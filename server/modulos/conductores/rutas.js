@@ -52,7 +52,10 @@ router.put('/:id', async (req, res) => {
   const actual = await conductorDeRuta(req);
   const datos = validar(conductorEditar, req.body);
   if (datos.busetaId !== actual.busetaId) await validarBuseta(db, datos.busetaId);
-  if (actual.rol === 'propietario' && datos.rol !== 'propietario') await soltarBusetasDe(db, actual.id);
+  // Si deja de poder ser dueño, sus busetas quedan sin dueño.
+  const eraDueno = actual.rol === 'propietario' || actual.tambienPropietario;
+  const siguePudiendo = datos.rol === 'propietario' || datos.tambienPropietario;
+  if (eraDueno && !siguePudiendo) await soltarBusetasDe(db, actual.id);
 
   res.json({ conductor: await actualizarConductor(db, actual.id, datos) });
 });

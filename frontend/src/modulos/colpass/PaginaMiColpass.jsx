@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { busetaElegidaApi } from '../../compartido/api.js';
 import { useSesion } from '../../compartido/sesion/contexto.js';
 import { fecha, hoyBogota, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
@@ -18,7 +19,9 @@ export function PaginaMiColpass() {
   const { datos, error, recargar } = useDatos(`/colpass/mio?desde=${rango.desde}&hasta=${rango.hasta}`);
   const hayPendiente = datos?.pendiente?.total > 0;
   // El propietario solo consulta: las entregas las registra el conductor.
-  const esPropietario = useSesion().usuario.rol === 'propietario';
+  const { usuario } = useSesion();
+  const elegida = busetaElegidaApi();
+  const esPropietario = usuario.rol === 'propietario' || (elegida != null && elegida !== usuario.busetaAsignada);
 
   return (
     <>

@@ -44,3 +44,18 @@ export function expandirAtajo(campo, texto, rutas = []) {
   }
   return String(v * 1000);
 }
+
+// Las salidas que van con unos peajes (para llenar la fila completa): si los
+// peajes son n peajes exactos de una ruta (en orden), n trayectos: la mitad (hacia
+// arriba) de ida y el resto de regreso. 84.800 = 4 peajes de 21.200 → 2 idas y 2
+// regresos a Cartago → 2 × 7.100 = 14.200. null si no cuadra con ninguna ruta.
+export function salidasDePeajes(peajes, rutas = []) {
+  const v = Number(peajes) || 0;
+  if (!v) return null;
+  const ruta = rutas.find((r) => r.peajeTrayecto > 0 && v % r.peajeTrayecto === 0);
+  if (!ruta) return null;
+  const trayectos = v / ruta.peajeTrayecto;
+  const idas = Math.ceil(trayectos / 2);
+  const regresos = Math.floor(trayectos / 2);
+  return idas * (ruta.salidaIda ?? 0) + regresos * (ruta.salidaRegreso ?? 0);
+}

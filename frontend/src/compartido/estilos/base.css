@@ -938,7 +938,7 @@ legend {
 /* Tipo de usuario (conductor / propietario) como dos opciones grandes */
 .tipo-usuario {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -1225,4 +1225,10 @@ legend {
   align-items: center;
   gap: 16px;
   margin-top: auto;
+}
+
+.us-buseta-propia {
+  background: var(--blanco);
+  color: var(--negro);
+  box-shadow: inset 0 0 0 1px var(--negro);
 }

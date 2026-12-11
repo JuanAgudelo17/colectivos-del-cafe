@@ -106,7 +106,7 @@ export function armarRecordatorios({
   const admins = usuarios.filter((u) => u.rol === 'admin');
   const conductorDe = (busetaId) => usuarios.find((u) => u.rol === 'conductor' && u.busetaId === busetaId);
   const propietarioDe = (buseta) =>
-    buseta.propietario && usuarios.find((u) => u.rol === 'propietario' && u.id === buseta.propietario.id);
+    buseta.propietario && usuarios.find((u) => u.id === buseta.propietario.id && u.rol !== 'admin');
   const semana = lunesDe(hoy);
   const avisos = [];
 
@@ -130,7 +130,8 @@ export function armarRecordatorios({
       avisos.push({ usuarioId: conductor.id, clave, tipo, titulo, cuerpo: cuerpo.conductor, url: urlConductor });
     }
     const propietario = paraPropietario && propietarioDe(buseta);
-    if (propietario && urlConductor) {
+    // Si el dueño es el mismo conductor, ya le llegó como conductor.
+    if (propietario && urlConductor && propietario.id !== conductor?.id) {
       avisos.push({
         usuarioId: propietario.id,
         clave,

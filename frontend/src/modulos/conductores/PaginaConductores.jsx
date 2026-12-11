@@ -7,8 +7,19 @@ import { FILTROS_ACTIVO, opcionesActivo } from '../../compartido/utilidades/filt
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { FormularioConductor } from './FormularioConductor.jsx';
+import { tipoDe } from './tipos.js';
 
-const NUEVO = { usuario: '', nombre: '', cedula: '', telefono: '', busetaId: null, activo: true, rol: 'conductor' };
+const NUEVO = {
+  usuario: '',
+  nombre: '',
+  cedula: '',
+  telefono: '',
+  busetaId: null,
+  activo: true,
+  rol: 'conductor',
+  tambienPropietario: false,
+};
+const TIPO = { conductor: 'Conductor', propietario: 'Propietario', ambos: 'Conductor y dueño' };
 
 export function PaginaConductores() {
   const { datos, error, cargando, recargar } = useDatos('/conductores');
@@ -72,21 +83,18 @@ export function PaginaConductores() {
             .map((p) => p[0])
             .join('')
             .toUpperCase();
-          const busetas =
-            c.rol === 'propietario'
-              ? c.busetasPropias.map((b) => b.numeroInterno)
-              : c.busetaNumeroInterno
-                ? [c.busetaNumeroInterno]
-                : [];
+          const tipo = tipoDe(c);
+          const maneja = c.busetaNumeroInterno ? [c.busetaNumeroInterno] : [];
+          const suyas = c.busetasPropias.map((b) => b.numeroInterno);
           return (
             <li key={c.id} className={c.activo ? 'us' : 'us us-inactivo'}>
               <div className="us-cabeza">
-                <span className={c.rol === 'propietario' ? 'us-avatar us-avatar-propietario' : 'us-avatar'} aria-hidden="true">
+                <span className={tipo === 'conductor' ? 'us-avatar' : 'us-avatar us-avatar-propietario'} aria-hidden="true">
                   {iniciales}
                 </span>
                 <div className="us-nombre">
                   <h3>{c.nombre}</h3>
-                  <span className="us-rol">{c.rol === 'propietario' ? 'Propietario' : 'Conductor'}</span>
+                  <span className="us-rol">{TIPO[tipo]}</span>
                 </div>
               </div>
               {(!c.activo || pidieronRecuperar.has(c.id) || c.debeCambiarPassword) && (
@@ -107,20 +115,38 @@ export function PaginaConductores() {
                   <dt>Teléfono</dt>
                   <dd>{c.telefono ?? <span className="sin-asignar">—</span>}</dd>
                 </div>
-                <div className="us-busetas">
-                  <dt>{c.rol === 'propietario' ? 'Busetas' : 'Buseta'}</dt>
-                  <dd>
-                    {busetas.length === 0 ? (
-                      <span className="sin-asignar">{c.rol === 'propietario' ? 'Se asignan en Busetas' : 'Sin asignar'}</span>
-                    ) : (
-                      busetas.map((n) => (
-                        <span key={n} className="us-buseta">
-                          {n}
-                        </span>
-                      ))
-                    )}
-                  </dd>
-                </div>
+                {tipo !== 'propietario' && (
+                  <div className="us-busetas">
+                    <dt>Maneja</dt>
+                    <dd>
+                      {maneja.length ? (
+                        maneja.map((n) => (
+                          <span key={n} className="us-buseta">
+                            {n}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="sin-asignar">Sin buseta</span>
+                      )}
+                    </dd>
+                  </div>
+                )}
+                {tipo !== 'conductor' && (
+                  <div className="us-busetas">
+                    <dt>Dueño de</dt>
+                    <dd>
+                      {suyas.length ? (
+                        suyas.map((n) => (
+                          <span key={n} className="us-buseta us-buseta-propia">
+                            {n}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="sin-asignar">Se asignan en Busetas</span>
+                      )}
+                    </dd>
+                  </div>
+                )}
               </dl>
               <div className="us-acciones">
                 <button type="button" className="boton-secundario-oscuro" onClick={() => setEditando(c)}>
@@ -142,7 +168,7 @@ export function PaginaConductores() {
 
       <Dialogo
         abierto={editando !== null}
-        titulo={editando?.id ? `Editar ${editando.rol === 'propietario' ? 'propietario' : 'conductor'}` : 'Nuevo usuario'}
+        titulo={editando?.id ? `Editar a ${editando.nombre}` : 'Nuevo usuario'}
         alCerrar={() => setEditando(null)}
       >
         <FormularioConductor

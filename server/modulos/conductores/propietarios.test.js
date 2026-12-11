@@ -181,3 +181,36 @@ test('los recordatorios también le llegan al propietario (con la buseta en la d
   assert.ok(avisos.some((a) => a.usuarioId === 2 && a.tipo === 'kilometraje'));
   assert.ok(!deMarta.some((a) => a.tipo === 'kilometraje'));
 });
+
+test('un conductor también puede ser dueño: ve la suya como conductor y las suyas como dueño', async () => {
+  // Carlos maneja la 2055 (id 2). Se marca "también propietario" y se le da la 2033 (id 3).
+  const r = await pedir('PUT', `/conductores/${carlos.id}`, admin, {
+    cuerpo: { usuario: 'carlos', nombre: 'Nombre carlos', rol: 'conductor', tambienPropietario: true, busetaId: 2, activo: true },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.cuerpo.conductor.tambienPropietario, true);
+  assert.equal((await asignarPropietario(3, carlos.id)).status, 200, 'ya se puede elegir como dueño');
+
+  const yo = (await pedir('GET', '/auth/yo', carlos)).cuerpo.usuario;
+  assert.deepEqual(
+    yo.busetas.map((b) => b.numeroInterno),
+    ['2055', '2033'],
+    'primero la que maneja',
+  );
+  assert.equal(yo.busetaId, 2);
+  assert.equal((await pedir('GET', '/mi-buseta', carlos, { buseta: 3 })).cuerpo.buseta.numeroInterno, '2033');
+  // En la 2033 es dueño: no registra entregas de Colpass ahí (eso es del conductor de esa buseta).
+  await db.query('INSERT INTO colpass (buseta_id, desde) VALUES (3, $1) ON CONFLICT DO NOTHING', ['2026-01-01']);
+  const entrega = await pedir('POST', '/colpass/mio/entregas', carlos, { buseta: 3, cuerpo: { valor: 1000 } });
+  assert.equal(entrega.status, 403);
+  // Ve el resumen de sus busetas y en el ranking salen las dos.
+  assert.equal((await pedir('GET', '/rentabilidad/mis-busetas', carlos)).cuerpo.busetas.length, 2);
+  const propias = (await pedir('GET', '/ranking?anio=2026&mes=10', carlos)).cuerpo.busetas.filter((b) => b.propia);
+  assert.deepEqual(propias.map((b) => b.numeroInterno).sort(), ['2033', '2055']);
+
+  // Si deja de ser también dueño, la 2033 queda sin dueño.
+  await pedir('PUT', `/conductores/${carlos.id}`, admin, {
+    cuerpo: { usuario: 'carlos', nombre: 'Nombre carlos', rol: 'conductor', tambienPropietario: false, busetaId: 2, activo: true },
+  });
+  assert.equal((await pedir('GET', '/busetas/3', admin)).cuerpo.buseta.propietario, null);
+});

@@ -14,8 +14,12 @@ const camposConductor = {
   // Conductor (maneja una buseta) o propietario (dueño de una o varias; se le
   // asignan en Busetas). El propietario no tiene buseta asignada como conductor.
   rol: z.enum(['conductor', 'propietario'], { message: 'Tipo de usuario inválido' }).default('conductor'),
+  // Conductor que además es dueño de busetas (se le asignan en Busetas).
+  tambienPropietario: z.boolean().default(false),
 };
 
-const sinBusetaSiEsPropietario = (u) => (u.rol === 'propietario' ? { ...u, busetaId: null } : u);
+// El propietario no maneja (sin buseta asignada) y siempre puede ser dueño.
+const sinBusetaSiEsPropietario = (u) =>
+  u.rol === 'propietario' ? { ...u, busetaId: null, tambienPropietario: false } : u;
 export const conductorCrear = z.object(camposConductor).transform(sinBusetaSiEsPropietario);
 export const conductorEditar = z.object({ ...camposConductor, activo: z.boolean() }).transform(sinBusetaSiEsPropietario);

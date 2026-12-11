@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../../compartido/api.js';
 import { diasDelMes, hoyBogota, numero } from '../../compartido/utilidades/formato.js';
 import { COLUMNAS } from './planilla.js';
-import { expandirAtajo } from './atajos.js';
+import { expandirAtajo, salidasDePeajes } from './atajos.js';
 import { revisarDia } from './revisarDia.js';
 
 // Mueve el foco a otra celda (Enter y flechas, como en Excel). Devuelve si existía.
@@ -16,10 +16,11 @@ function moverFoco(fila, col) {
 // Celda de pesos: muestra "630.000" y al editar solo los dígitos. Con `expandir`,
 // un número corto se completa (84 → 84.800) al salir, y mientras se escribe se ve
 // en qué va a quedar. Al tomar el foco se desplaza hasta verse completa.
-function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta, expandir }) {
+function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta, expandir, alCompletar, pista }) {
   const [foco, setFoco] = useState(false);
   const completo = expandir ? expandir(valor) : valor;
-  const esAtajo = foco && valor !== '' && completo !== valor;
+  const extra = foco && valor !== '' && pista ? pista(completo) : null;
+  const esAtajo = foco && valor !== '' && (completo !== valor || extra);
   return (
     <>
       <input
@@ -38,7 +39,8 @@ function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta, expa
         }}
         onBlur={() => {
           setFoco(false);
-          if (completo !== valor) alCambiar(completo);
+          if (alCompletar) alCompletar(completo);
+          else if (completo !== valor) alCambiar(completo);
         }}
         onChange={(e) => alCambiar(e.target.value.replace(/\D/g, ''))}
         onKeyDown={(e) => {
@@ -59,7 +61,9 @@ function CeldaPesos({ valor, alCambiar, fila, col, deshabilitada, etiqueta, expa
       />
       {esAtajo && (
         <span className="celda-atajo" aria-live="polite">
-          = $ {numero(completo)}
+          {completo !== valor && `= $ ${numero(completo)}`}
+          {completo !== valor && extra && ' · '}
+          {extra}
         </span>
       )}
     </>
@@ -82,6 +86,18 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
 
   const tarifasPeaje = rutas.map((r) => r.peajeTrayecto);
   const expandir = (campo) => (texto) => expandirAtajo(campo, texto, rutas);
+  // Al llenar los peajes se llenan también las salidas de la fila (si están vacías).
+  const salidasVacias = () => !Number(cambios.salidas ?? guardados.salidas);
+  const completarPeajes = (peajes) =>
+    setCambios((c) => {
+      const nuevo = { ...c, peajes };
+      const salidas = !Number(c.salidas ?? guardados.salidas) && salidasDePeajes(peajes, rutas);
+      return salidas ? { ...nuevo, salidas: String(salidas) } : nuevo;
+    });
+  const pistaPeajes = (peajes) => {
+    const salidas = salidasVacias() && salidasDePeajes(peajes, rutas);
+    return salidas ? `salidas $ ${numero(salidas)}` : null;
+  };
 
   async function guardar(extra = {}) {
     // Los atajos (84 → 84.800) se completan también aquí: el estado de la celda
@@ -89,6 +105,11 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
     const todo = Object.fromEntries(
       Object.entries({ ...valores, relevo, ...extra }).map(([c, v]) => [c, c === 'relevo' ? v : expandirAtajo(c, v, rutas)]),
     );
+    // Peajes nuevos sin salidas: se completan las salidas (la fila completa).
+    if ((cambios.peajes !== undefined || extra.peajes !== undefined) && !Number(todo.salidas)) {
+      const salidas = salidasDePeajes(todo.peajes, rutas);
+      if (salidas) todo.salidas = String(salidas);
+    }
     // Si cambió alguna cifra y hay algo raro, se avisa y se pide confirmar (no se bloquea).
     const cambioCifras = Object.keys({ ...cambios, ...extra }).some((c) => c !== 'relevo');
     const avisos = cambioCifras ? revisarDia(todo, { otrosIngresos, tarifasPeaje }) : [];
@@ -147,6 +168,8 @@ function FilaDia({ info, indice, registro, busetaId, bloqueada, alActualizar, ab
             deshabilitada={deshabilitada}
             etiqueta={`${titulo} del día ${info.dia}`}
             expandir={expandir(campo)}
+            alCompletar={campo === 'peajes' ? completarPeajes : undefined}
+            pista={campo === 'peajes' ? pistaPeajes : undefined}
           />
         </td>
       ))}

@@ -15,6 +15,8 @@ export function elegirBusetaApi(id) {
   busetaElegida = id;
 }
 
+export const busetaElegidaApi = () => busetaElegida;
+
 // Solo para conductores: lo suyo queda guardado en el celular para verlo sin señal.
 export function configurarSinConexion(activo) {
   guardarSinConexion = activo;

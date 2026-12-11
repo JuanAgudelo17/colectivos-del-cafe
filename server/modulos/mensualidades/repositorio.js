@@ -70,3 +70,34 @@ export async function historialGeneral(db) {
   );
   return rows;
 }
+
+// ---- Meses que no se cobran ----------------------------------------------------
+
+export async function libresDe(db, busetaId) {
+  const { rows } = await db.query('SELECT anio, mes FROM mensualidad_mes_libre WHERE buseta_id = $1 ORDER BY anio, mes', [
+    busetaId,
+  ]);
+  return rows;
+}
+
+export async function todosLosLibres(db) {
+  const { rows } = await db.query('SELECT buseta_id AS "busetaId", anio, mes FROM mensualidad_mes_libre');
+  return rows;
+}
+
+export async function marcarLibre(db, busetaId, anio, mes, libre) {
+  if (libre) {
+    await db.query(
+      'INSERT INTO mensualidad_mes_libre (buseta_id, anio, mes) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
+      [busetaId, anio, mes],
+    );
+  } else {
+    await db.query('DELETE FROM mensualidad_mes_libre WHERE buseta_id = $1 AND anio = $2 AND mes = $3', [busetaId, anio, mes]);
+  }
+}
+
+// Deja exactamente esos meses libres en ese año.
+export async function guardarLibresDelAnio(db, busetaId, anio, meses) {
+  await db.query('DELETE FROM mensualidad_mes_libre WHERE buseta_id = $1 AND anio = $2', [busetaId, anio]);
+  for (const mes of meses) await marcarLibre(db, busetaId, anio, mes, true);
+}

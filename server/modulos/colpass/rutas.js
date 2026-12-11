@@ -120,6 +120,8 @@ async function miColpass(req) {
 async function miColpassObligatorio(req) {
   const mio = await miColpass(req);
   if (!mio) throw new ErrorHttp(404, 'Tu buseta no tiene Colpass');
+  // Las entregas las registra el conductor de esa buseta (no el dueño que la mira).
+  if (mio.buseta.id !== req.usuario.busetaAsignada) throw new ErrorHttp(403, 'Solo el conductor de esta buseta registra entregas');
   return mio;
 }
 

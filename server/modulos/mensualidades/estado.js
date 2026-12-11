@@ -6,6 +6,7 @@
 //                   `valorHasta`) o el general vigente ese mes (Gastos fijos)
 //   vence         = el día de pago de ese mes
 //   estado        = pagada | vencida (pasó el día sin pago) | pendiente (aún no vence)
+//                   | libre (ese mes no se cobra; los meses no siempre son seguidos)
 
 const dd = (n) => String(n).padStart(2, '0');
 const primeroDe = (anio, mes) => `${anio}-${dd(mes)}-01`;
@@ -26,11 +27,12 @@ export function valorDelMes(config, historial, anio, mes) {
  * @param {object} p
  * @param {{paga, valor, valorHasta, desde, diaPago, activo}} p.config
  * @param {Array<{id, anio, mes, valor, fecha}>} p.pagos
+ * @param {Array<{anio, mes}>} [p.libres]  meses que no se cobran
  * @param {Array<{valor, vigenteDesde}>} p.historial  valor general `mensualidad`, ordenado
  * @param {string} p.hoy  'YYYY-MM-DD' (Bogotá)
  * @param {number} [p.ultimos]  cuántos meses devolver en `meses` (los más recientes)
  */
-export function estadoMensualidad({ config, pagos, historial, hoy, ultimos = 6 }) {
+export function estadoMensualidad({ config, pagos, historial, hoy, ultimos = 6, libres = [] }) {
   const [anioHoy, mesHoy] = hoy.split('-').map(Number);
   const meses = [];
   let m = { anio: Number(config.desde.slice(0, 4)), mes: Number(config.desde.slice(5, 7)) };
@@ -43,7 +45,13 @@ export function estadoMensualidad({ config, pagos, historial, hoy, ultimos = 6 }
       valor: valorDelMes(config, historial, m.anio, m.mes),
       vence,
       pago,
-      estado: pago ? 'pagada' : hoy > vence ? 'vencida' : 'pendiente',
+      estado: pago
+        ? 'pagada'
+        : libres.some((l) => l.anio === m.anio && l.mes === m.mes)
+          ? 'libre'
+          : hoy > vence
+            ? 'vencida'
+            : 'pendiente',
     });
     m = siguiente(m);
   }
@@ -57,6 +65,6 @@ export function estadoMensualidad({ config, pagos, historial, hoy, ultimos = 6 }
     deuda: vencidas.reduce((t, x) => t + x.valor, 0),
     mesesVencidos: vencidas.length,
     // El primero sin pagar (el que se paga primero).
-    porPagar: meses.find((x) => x.estado !== 'pagada') ?? null,
+    porPagar: meses.find((x) => x.estado === 'vencida' || x.estado === 'pendiente') ?? null,
   };
 }
