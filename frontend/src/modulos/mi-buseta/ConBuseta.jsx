@@ -7,6 +7,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useMesVigente } from '../../compartido/utilidades/useMesVigente.js';
 import { FotoBuseta } from '../busetas/index.js';
 import { PanelMantenimiento, requiereAtencion as mantenimientoRequiereAtencion, textoEstado } from '../mantenimiento/index.js';
+import { TarjetaMensualidad } from '../mensualidades/index.js';
 import { rutaMio, tieneDatos } from '../mi-producido/index.js';
 
 const DIAS_KILOMETRAJE = 7;
@@ -61,6 +62,8 @@ export function ConBuseta({ buseta }) {
         <TarjetaKilometraje kilometraje={hoja?.kilometraje} cargando={!hoja} />
         <TarjetaMantenimiento hoja={hoja} />
       </section>
+
+      <TarjetaMensualidad />
 
       {atencion.length > 0 && (
         <section className="mi-buseta-atencion" aria-labelledby="titulo-atencion">

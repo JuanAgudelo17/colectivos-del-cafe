@@ -982,6 +982,16 @@ legend {
   outline-offset: 2px;
 }
 
+/* Texto solo para lectores de pantalla */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* ---- Alerta (Alerta.jsx): tarjeta blanca; el color solo en el icono y la etiqueta ---- */
 .alertas {
   list-style: none;

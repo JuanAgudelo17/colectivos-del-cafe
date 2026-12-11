@@ -63,6 +63,7 @@ export const GASTOS_FIJOS = {
   valor_relevo: 'pesos',
   fondo_fijo_arriendo: 'pesos',
   seguro_contractual: 'pesos',
+  mensualidad: 'pesos',
   porcentaje_empresa: 'porcentaje',
   porcentaje_reposicion: 'porcentaje',
 };
