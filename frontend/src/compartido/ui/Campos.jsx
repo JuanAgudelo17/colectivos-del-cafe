@@ -113,3 +113,46 @@ export function Interruptor({ etiqueta, valor, alCambiar }) {
     </label>
   );
 }
+
+// Fecha con botones rápidos ("Hoy", "Ayer", "+1 año") para no abrir el calendario.
+// `rapidos`: cuáles mostrar. +1 año corre un año la fecha que haya (o desde hoy).
+export function CampoFecha({ etiqueta, error, ayuda, valor, alCambiar, rapidos = ['hoy', 'ayer'], min, max, ...props }) {
+  const hoy = hoyLocal();
+  const opciones = {
+    hoy: { texto: 'Hoy', fecha: () => hoy },
+    ayer: { texto: 'Ayer', fecha: () => sumarDias(hoy, -1) },
+    anio: { texto: '+1 año', fecha: () => sumarAnio(valor || hoy) },
+  };
+  return (
+    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda}>
+      <div className="campo-fecha">
+        <input type="date" value={valor ?? ''} min={min} max={max} onChange={(e) => alCambiar(e.target.value)} aria-invalid={Boolean(error)} {...props} />
+        <span className="campo-fecha-rapidos">
+          {rapidos.map((r) => {
+            const f = opciones[r].fecha();
+            const fuera = (max && f > max) || (min && f < min);
+            return (
+              <button key={r} type="button" disabled={fuera} className={valor === f ? 'activo' : undefined} onClick={() => alCambiar(f)}>
+                {opciones[r].texto}
+              </button>
+            );
+          })}
+        </span>
+      </div>
+    </Campo>
+  );
+}
+
+// Hoy en Bogotá 'YYYY-MM-DD' (como hoyBogota de formato.js, sin importarlo aquí).
+function hoyLocal() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+}
+function sumarDias(iso, n) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function sumarAnio(iso) {
+  const [a, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(a + 1, m - 1, m === 2 && d === 29 ? 28 : d)).toISOString().slice(0, 10);
+}

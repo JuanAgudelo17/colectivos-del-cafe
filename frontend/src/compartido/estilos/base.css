@@ -873,14 +873,18 @@ legend {
    botón de guardar queda siempre a la vista, pegado al borde de abajo del
    diálogo mientras se baja: no hay que buscarlo al final. */
 .dialogo .formulario > button[type='submit'],
-.dialogo .formulario > .acciones:last-child {
+.dialogo .formulario > .acciones:last-child,
+.dialogo .formulario > .ff-acciones:last-child,
+.dialogo .formulario > .fb-navegar:last-child {
   position: sticky;
   bottom: 0;
   z-index: 1;
   box-shadow: 0 0 0 12px var(--blanco);
 }
 
-.dialogo .formulario > .acciones:last-child {
+.dialogo .formulario > .acciones:last-child,
+.dialogo .formulario > .ff-acciones:last-child,
+.dialogo .formulario > .fb-navegar:last-child {
   background: var(--blanco);
   padding: 4px 0 8px;
 }
@@ -1231,4 +1235,217 @@ legend {
   background: var(--blanco);
   color: var(--negro);
   box-shadow: inset 0 0 0 1px var(--negro);
+}
+
+/* ---- Avisos flotantes (abajo, al centro) ---- */
+.avisos-capa {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(480px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.aviso-flotante {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radio);
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: var(--texto-sm);
+  pointer-events: auto;
+  animation: aviso-entra 0.18s ease-out;
+}
+
+.aviso-flotante svg {
+  flex-shrink: 0;
+  color: #7ad39a;
+}
+
+.aviso-flotante-error svg {
+  color: #ff8a80;
+}
+
+.aviso-flotante span {
+  flex: 1;
+}
+
+.aviso-flotante button {
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--radio);
+  background: none;
+  color: var(--blanco);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aviso-flotante button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-flotante {
+    animation: none;
+  }
+}
+
+/* ---- Ventana de confirmar ---- */
+.confirmar {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.confirmar::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.confirmar-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+}
+
+.confirmar-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--niebla);
+}
+
+.confirmar-icono.peligro {
+  background: var(--critico-fondo);
+  color: var(--critico-texto);
+}
+
+.confirmar h2 {
+  margin: 4px 0 0;
+  font-size: var(--texto-sub);
+  font-weight: 600;
+}
+
+.confirmar p {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--carbon);
+  white-space: pre-line;
+}
+
+.confirmar-acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.boton-peligro {
+  background: var(--critico-texto);
+  border-color: var(--critico-texto);
+}
+
+/* ---- Esqueleto de carga ---- */
+.esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.esqueleto-linea,
+.esqueleto-tarjeta {
+  display: block;
+  border-radius: var(--radio);
+  background: linear-gradient(90deg, var(--niebla) 0%, var(--niebla-oscura) 50%, var(--niebla) 100%);
+  background-size: 200% 100%;
+  animation: esqueleto 1.2s ease-in-out infinite;
+}
+
+.esqueleto-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.esqueleto-tarjeta {
+  height: 140px;
+}
+
+@keyframes esqueleto {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto-linea,
+  .esqueleto-tarjeta {
+    animation: none;
+  }
+}
+
+/* ---- Fecha con botones rápidos ---- */
+.campo-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-fecha input {
+  width: 100%;
+}
+
+.campo-fecha-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.campo-fecha-rapidos button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: var(--pildora);
+  background: var(--blanco);
+  font: inherit;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campo-fecha-rapidos button:hover:not(:disabled) {
+  border-color: var(--negro);
+}
+
+.campo-fecha-rapidos button.activo {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.campo-fecha-rapidos button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

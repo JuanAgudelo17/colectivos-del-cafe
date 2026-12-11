@@ -23,6 +23,8 @@ import { PegarExcel } from './PegarExcel.jsx';
 import { ResumenMes } from './ResumenMes.jsx';
 import { TarifasRutas } from './TarifasRutas.jsx';
 import './producido.css';
+import { avisar, confirmar } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Registro del producido: el admin elige buseta y mes, digita cada día en la
 // cuadrícula (o pega la planilla de Excel) y ve el resumen del mes al lado.
@@ -63,13 +65,21 @@ export function PaginaProducido() {
 
   // Quita la liquidación de la cooperativa: el mes vuelve a quedar abierto.
   async function reabrir() {
-    if (!window.confirm('¿Quitar la liquidación? El mes vuelve a quedar abierto y se calcula con los días.')) return;
+    if (
+      !(await confirmar({
+        titulo: '¿Quitar la liquidación?',
+        texto: 'El mes vuelve a quedar abierto y se calcula con los días.',
+        aceptar: 'Quitar',
+        peligro: true,
+      }))
+    )
+      return;
     try {
       alActualizar(
         await api(`/producido/${mes.buseta.id}/liquidacion?anio=${mes.anio}&mes=${mes.mes}`, { method: 'DELETE' }),
       );
     } catch (err) {
-      window.alert(err.message);
+      avisar(err.message, { tipo: 'error' });
     }
   }
 
@@ -136,7 +146,7 @@ export function PaginaProducido() {
 
       {busetas?.length === 0 && <p className="vacio">Primero registra una buseta en el módulo Busetas.</p>}
       {consulta.error && <p className="error">{consulta.error}</p>}
-      {ruta && !mes && <p className="vacio">Cargando…</p>}
+      {ruta && !mes && <Esqueleto />}
 
       {mes && (
         <>

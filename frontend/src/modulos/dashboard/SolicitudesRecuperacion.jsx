@@ -3,6 +3,7 @@ import { api } from '../../compartido/api.js';
 import { Dialogo } from '../../compartido/ui/Dialogo.jsx';
 import { PasswordUnaVez } from '../../compartido/ui/PasswordUnaVez.jsx';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { confirmar } from '../../compartido/ui/avisos.js';
 
 const formatoHora = new Intl.DateTimeFormat('es-CO', {
   timeZone: 'America/Bogota',
@@ -25,7 +26,7 @@ export function SolicitudesRecuperacion({ solicitudes, alAtender }) {
   }
 
   async function descartar(s) {
-    if (!window.confirm(`¿Quitar la solicitud de ${s.nombre}? Úsalo si ya lo resolviste de otra forma.`)) return;
+    if (!(await confirmar({ titulo: `¿Quitar la solicitud de ${s.nombre}?`, texto: 'Úsalo si ya lo resolviste de otra forma.', aceptar: 'Quitar' }))) return;
     if (await enviar(() => api(`/auth/solicitudes/${s.id}/descartar`, { method: 'POST' }))) alAtender();
   }
 

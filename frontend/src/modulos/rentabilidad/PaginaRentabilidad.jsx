@@ -7,6 +7,7 @@ import { DesgloseCostos } from './DesgloseCostos.jsx';
 import { GraficaMeses } from './GraficaMeses.jsx';
 import { diasConRegistro, mesLargo, porDia, porcentaje, promedio } from './utilidades.js';
 import './rentabilidad.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Cuánto deja cada buseta: utilidad del año mes a mes, en qué se va la plata y
 // cómo se comparan las busetas. Todo sale del producido con la fórmula oficial.
@@ -54,7 +55,7 @@ export function PaginaRentabilidad() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {cargando && !vigente && <p className="vacio">Cargando…</p>}
+      {cargando && !vigente && <Esqueleto />}
 
       {vista && vista.meses.length === 0 && (
         <p className="vacio">

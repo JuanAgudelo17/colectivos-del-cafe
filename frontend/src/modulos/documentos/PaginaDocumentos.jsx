@@ -5,6 +5,7 @@ import { DOCUMENTOS } from '../../compartido/utilidades/documentos.js';
 import { fecha } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import './documentos.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Para qué sirve cada documento, en palabras sencillas.
 const EXPLICACION = {
@@ -64,7 +65,7 @@ export function PaginaDocumentos() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto />}
       {datos && !buseta && <p className="vacio">Aún no tienes buseta asignada.</p>}
 
       {buseta && (

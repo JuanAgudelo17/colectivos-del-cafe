@@ -147,3 +147,128 @@
     width: 100%;
   }
 }
+
+/* ---- Registrar factura: foto primero, categorías en fichas, sugerencias ---- */
+.ff-foto {
+  position: relative;
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.ff-foto-boton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 140px;
+  border: 1.5px dashed var(--ceniza);
+  border-radius: var(--radio);
+  background: var(--niebla);
+  color: var(--negro);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ff-foto-boton:hover {
+  border-color: var(--negro);
+}
+
+.ff-foto-boton small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.ff-foto.con-foto img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  background: var(--negro);
+}
+
+.ff-foto-acciones {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.ff-categorias {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ff-categorias legend {
+  margin-bottom: 8px;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.ff-categorias > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ff-categoria {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--pildora);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ff-categoria input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ff-categoria.activo {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.ff-categoria:has(input:focus-visible) {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.ff-sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ff-sugerencias button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px dashed var(--ceniza);
+  border-radius: var(--pildora);
+  background: var(--blanco);
+  font: inherit;
+  font-size: var(--texto-caption);
+  cursor: pointer;
+}
+
+.ff-sugerencias button:hover {
+  border-style: solid;
+  border-color: var(--negro);
+}
+
+.ff-acciones {
+  display: grid;
+  gap: 8px;
+}

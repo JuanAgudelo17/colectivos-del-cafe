@@ -5,6 +5,7 @@ import { numero } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { textoConductor } from './textos.js';
 import { ValoresDelMes } from './ValoresDelMes.jsx';
+import { avisar, borrarConDeshacer } from '../../compartido/ui/avisos.js';
 
 const porciento = (v) => `${Math.round(v * 10000) / 100} %`;
 
@@ -111,15 +112,21 @@ function Total({ texto, valor }) {
 }
 
 function FilaAjuste({ ajuste, mes, alActualizar, editable }) {
-  const { enviando, enviar } = useEnvio();
+  const { enviando } = useEnvio();
   const { titulo } = AJUSTES[ajuste.tipo];
+  const [oculto, setOculto] = useState(false);
 
-  async function quitar() {
-    if (!window.confirm(`¿Quitar ${titulo.toLowerCase()} de $ ${numero(ajuste.valor)}?`)) return;
-    const r = await enviar(() => api(`/producido/${mes.buseta.id}/ajustes/${ajuste.id}`, { method: 'DELETE' }));
-    if (r) alActualizar(r);
+  function quitar() {
+    borrarConDeshacer({
+      texto: `${titulo} de $ ${numero(ajuste.valor)} quitado`,
+      alOcultar: () => setOculto(true),
+      alMostrar: () => setOculto(false),
+      accion: () => api(`/producido/${mes.buseta.id}/ajustes/${ajuste.id}`, { method: 'DELETE' }),
+      alHecho: (r) => alActualizar(r),
+    });
   }
 
+  if (oculto) return null;
   return (
     <tr>
       <th scope="row">
@@ -156,6 +163,7 @@ function NuevoAjuste({ mes, alActualizar }) {
       }),
     );
     if (r) {
+      avisar(`${AJUSTES[abierto].titulo} agregado`);
       alActualizar(r);
       setAbierto(null);
       setDatos({ descripcion: '', valor: null });
@@ -226,6 +234,7 @@ function NominaPorDias({ mes, alActualizar, alCerrar }) {
       api(`/producido/${mes.buseta.id}/nomina`, { method: 'PUT', cuerpo: { anio: mes.anio, mes: mes.mes, dias: valor } }),
     );
     if (r) {
+      avisar('Nómina por días guardada');
       alActualizar(r);
       alCerrar();
     }

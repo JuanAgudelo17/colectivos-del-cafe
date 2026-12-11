@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { api } from '../../compartido/api.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import './errores.css';
+import { avisar } from '../../compartido/ui/avisos.js';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 const ORIGEN = {
   servidor: 'Servidor',
@@ -25,7 +27,7 @@ export function PaginaErrores() {
       await api(`/errores/${id}/resuelto`, { method: 'POST' });
       recargar();
     } catch (err) {
-      window.alert(err.message);
+      avisar(err.message, { tipo: 'error' });
     } finally {
       setMarcando(null);
     }
@@ -50,7 +52,7 @@ export function PaginaErrores() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto />}
       {datos && datos.errores.length === 0 && (
         <p className="vacio">{verResueltos ? 'No hay errores resueltos en los últimos 90 días.' : '✓ Nada pendiente: la app está funcionando bien.'}</p>
       )}

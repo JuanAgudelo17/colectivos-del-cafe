@@ -11,6 +11,7 @@ import { GraficaDias } from './GraficaDias.jsx';
 import { ListaDias } from './ListaDias.jsx';
 import { NavegadorMes } from './NavegadorMes.jsx';
 import './mi-producido.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Mes de la dirección (?anio=2026&mes=9, como lo traen los avisos); null si no
 // viene o no es válido (es futuro).
@@ -67,7 +68,7 @@ export function PaginaMiProducido() {
       <NavegadorMes valor={periodo} alCambiar={setPeriodo} />
 
       {error && <p className="error">{error}</p>}
-      {cargando && !vigente && <p className="vacio">Cargando…</p>}
+      {cargando && !vigente && <Esqueleto />}
 
       {vigente && !vigente.buseta && (
         <p className="mp-vacio">Aún no tienes buseta asignada. Cuando la tengas, aquí verás tu producido.</p>

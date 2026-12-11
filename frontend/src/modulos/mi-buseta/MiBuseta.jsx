@@ -7,6 +7,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { ConBuseta } from './ConBuseta.jsx';
 import { MisBusetas } from './MisBusetas.jsx';
 import './mi-buseta.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Para verlo sin señal (en carretera): al abrir el inicio con internet se dejan
 // guardados los dos meses anteriores de Mi producido y la rentabilidad (el mes
@@ -53,7 +54,7 @@ export function MiBuseta() {
       {tieneSuyas && <MisBusetas elegida={buseta?.id} />}
 
       {error && <p className="error">{error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto />}
 
       {datos && !buseta && (
         <section className="mi-buseta-tarjeta mi-buseta-sin">

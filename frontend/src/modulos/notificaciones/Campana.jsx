@@ -14,6 +14,7 @@ import {
   sincronizarPush,
 } from './push.js';
 import './notificaciones.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 const CADA_CINCO_MINUTOS = 5 * 60 * 1000;
 const relativo = new Intl.RelativeTimeFormat('es-CO', { numeric: 'auto' });
@@ -107,7 +108,7 @@ export function Campana() {
         {datos?.push.disponible && <ActivarEnEsteCelular clavePublica={datos.push.clavePublica} />}
 
         {!datos ? (
-          <p className="vacio">Cargando…</p>
+          <Esqueleto />
         ) : datos.notificaciones.length === 0 ? (
           <p className="avisos-vacio">No tienes avisos. Aquí te llegarán los recordatorios de documentos, mantenimiento y más.</p>
         ) : (

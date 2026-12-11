@@ -7,6 +7,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { ConsultaPeajes, TotalPendiente } from './ConsultaPeajes.jsx';
 import { FormularioEntrega, ListaEntregas } from './Entregas.jsx';
 import './colpass.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 const inicioDelMes = () => `${hoyBogota().slice(0, 8)}01`;
 
@@ -37,7 +38,7 @@ export function PaginaMiColpass() {
       </div>
 
       {error && <p className="error">{error}</p>}
-      {!datos && !error && <p className="vacio">Cargando…</p>}
+      {!datos && !error && <Esqueleto />}
       {datos && !datos.colpass && <p className="vacio">Tu buseta no tiene Colpass.</p>}
 
       {datos?.colpass && (

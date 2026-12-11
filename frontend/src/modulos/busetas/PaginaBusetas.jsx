@@ -9,6 +9,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { IntervalosMantenimiento } from '../mantenimiento/index.js';
 import { FormularioBuseta } from './FormularioBuseta.jsx';
 import { FotoBuseta } from './FotoBuseta.jsx';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 const NUEVA = {
   numeroInterno: '',
@@ -53,7 +54,7 @@ export function PaginaBusetas() {
       />
 
       {error && <p className="error">{error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto tarjetas={4} />}
       {busetas?.length === 0 && (
         <p className="vacio">
           {datos.busetas.length === 0 ? 'Todavía no hay busetas registradas.' : 'No hay busetas en este filtro.'}

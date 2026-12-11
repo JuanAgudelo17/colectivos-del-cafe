@@ -1,6 +1,7 @@
 import { api } from '../../compartido/api.js';
 import { fecha, nombreMes, pesos } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { avisar, confirmar } from '../../compartido/ui/avisos.js';
 
 // '2026-09-01T02:10:00Z' → '2026-08-31' (el día en Colombia).
 const diaBogota = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
@@ -17,15 +18,19 @@ export function CierreMes({ mes, alActualizar }) {
       `¿Cerrar ${nombreMes(mes.anio, mes.mes)} de la ${mes.buseta.numeroInterno}?\n\n` +
       `Producido ${pesos(mes.resumen.bruto)} · Total neto ${pesos(mes.resumen.neto)}\n\n` +
       'Queda guardado así y ya no se pueden cambiar los días, préstamos ni bonos (salvo que lo reabras).';
-    if (!window.confirm(texto)) return;
+    if (!(await confirmar({ titulo: `¿Cerrar ${nombreMes(mes.anio, mes.mes)}?`, texto, aceptar: 'Cerrar el mes' }))) return;
     const r = await enviar(() => api(base, { method: 'POST', cuerpo: { anio: mes.anio, mes: mes.mes } }));
-    if (r) alActualizar(r);
+    if (!r) return;
+    avisar('Mes cerrado');
+    alActualizar(r);
   }
 
   async function reabrir() {
-    if (!window.confirm('¿Reabrir el mes? Se podrá editar otra vez y habrá que volver a cerrarlo.')) return;
+    if (!(await confirmar({ titulo: '¿Reabrir el mes?', texto: 'Se podrá editar otra vez y habrá que volver a cerrarlo.', aceptar: 'Reabrir' }))) return;
     const r = await enviar(() => api(`${base}?anio=${mes.anio}&mes=${mes.mes}`, { method: 'DELETE' }));
-    if (r) alActualizar(r);
+    if (!r) return;
+    avisar('Mes reabierto');
+    alActualizar(r);
   }
 
   if (mes.cierre?.origen === 'calculado') {

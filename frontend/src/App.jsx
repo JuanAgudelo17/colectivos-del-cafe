@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Panel } from './compartido/layout/Panel.jsx';
+import { CapaAvisos } from './compartido/ui/Avisos.jsx';
 import { RutaProtegida } from './compartido/sesion/RutaProtegida.jsx';
 import { ProveedorSesion } from './compartido/sesion/ProveedorSesion.jsx';
 import { rutaInicio, useSesion } from './compartido/sesion/contexto.js';
@@ -52,6 +53,7 @@ export default function App() {
 
           <Route path="*" element={<RedirigirInicio />} />
         </Routes>
+        <CapaAvisos />
       </BrowserRouter>
     </ProveedorSesion>
   );

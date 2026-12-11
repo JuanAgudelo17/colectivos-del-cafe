@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoFecha, CampoPesos, CampoTexto } from '../../compartido/ui/Campos.jsx';
 import { fecha, hoyBogota, pesos } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { avisar, borrarConDeshacer } from '../../compartido/ui/avisos.js';
 
 // Registrar plata entregada al propietario. Queda liquidada de una vez: cubre
 // los peajes pendientes más viejos. Por defecto propone todo lo pendiente.
@@ -17,7 +18,9 @@ export function FormularioEntrega({ ruta, detalle, alGuardar, alCancelar }) {
   async function guardar(e) {
     e.preventDefault();
     const r = await enviar(() => api(ruta, { method: 'POST', cuerpo: datos }));
-    if (r) alGuardar(r);
+    if (!r) return;
+    avisar('Entrega registrada');
+    alGuardar(r);
   }
 
   return (
@@ -30,9 +33,8 @@ export function FormularioEntrega({ ruta, detalle, alGuardar, alCancelar }) {
         error={campos.valor}
         ayuda={`Pendiente: ${pesos(pendiente.total)}`}
       />
-      <CampoTexto
+      <CampoFecha
         etiqueta="Fecha de la entrega"
-        type="date"
         min={colpass.desde}
         max={hoyBogota()}
         valor={datos.fecha}
@@ -69,12 +71,18 @@ export function FormularioEntrega({ ruta, detalle, alGuardar, alCancelar }) {
 // Entregas hechas (la más reciente primero), con los días de peajes que cubrió
 // cada una. `rutaBorrar(id)` arma la ruta para quitarla (si `puedeBorrar`).
 export function ListaEntregas({ entregas, rutaBorrar, alActualizar, quien = 'admin' }) {
-  const { enviando, error, enviar } = useEnvio();
+  const { enviando, error } = useEnvio();
+  const [ocultas, setOcultas] = useState(() => new Set());
 
-  async function quitar(entrega) {
-    if (!window.confirm(`¿Quitar la entrega de ${pesos(entrega.valor)}? Esos peajes vuelven a quedar pendientes.`)) return;
-    const r = await enviar(() => api(rutaBorrar(entrega.id), { method: 'DELETE' }));
-    if (r) alActualizar(r);
+  function quitar(entrega) {
+    const con = (si) => setOcultas((s) => { const n = new Set(s); if (si) n.add(entrega.id); else n.delete(entrega.id); return n; });
+    borrarConDeshacer({
+      texto: `Entrega de ${pesos(entrega.valor)} quitada: esos peajes vuelven a quedar pendientes`,
+      alOcultar: () => con(true),
+      alMostrar: () => con(false),
+      accion: () => api(rutaBorrar(entrega.id), { method: 'DELETE' }),
+      alHecho: (r) => alActualizar(r),
+    });
   }
 
   const registradaPor = (e) => {
@@ -88,7 +96,7 @@ export function ListaEntregas({ entregas, rutaBorrar, alActualizar, quien = 'adm
     <>
       {error && <p className="error">{error}</p>}
       <ul className="colpass-liquidaciones">
-        {entregas.map((e) => (
+        {entregas.filter((e) => !ocultas.has(e.id)).map((e) => (
           <li key={e.id}>
             <strong>{pesos(e.valor)}</strong>
             <span>

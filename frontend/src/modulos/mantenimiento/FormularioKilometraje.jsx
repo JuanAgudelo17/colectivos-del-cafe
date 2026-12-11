@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../compartido/api.js';
-import { CampoTexto } from '../../compartido/ui/Campos.jsx';
+import { CampoFecha } from '../../compartido/ui/Campos.jsx';
 import { fecha as formatoFecha, hoyBogota, kilometros } from '../../compartido/utilidades/formato.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { CampoKilometraje } from './CampoKilometraje.jsx';
@@ -44,9 +44,8 @@ export function FormularioKilometraje({ busetaId, actual, alGuardar }) {
         autoFocus
         required
       />
-      <CampoTexto
+      <CampoFecha
         etiqueta="Fecha"
-        type="date"
         max={hoy}
         valor={lectura.fecha}
         alCambiar={(fecha) => setLectura((l) => ({ ...l, fecha }))}

@@ -13,6 +13,7 @@ import {
   promedio,
 } from '../rentabilidad/index.js';
 import './mi-rentabilidad.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
 // Días de cada mes que ya pasaron (el mes en curso, hasta hoy): para saber
 // cuántos días estuvo parada la buseta.
@@ -57,7 +58,7 @@ export function PaginaMiRentabilidad() {
       )}
 
       {error && <p className="error">{error}</p>}
-      {cargando && !vigente && <p className="vacio">Cargando…</p>}
+      {cargando && !vigente && <Esqueleto />}
       {vigente && !vigente.buseta && <p className="mr-vacio">Aún no tienes buseta asignada.</p>}
       {vigente?.buseta && vigente.meses.length === 0 && (
         <p className="mr-vacio">Todavía no hay producido registrado en {vigente.anio}.</p>

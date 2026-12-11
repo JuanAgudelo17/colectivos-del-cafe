@@ -9,6 +9,8 @@ import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
 import { DialogoMes, MesesQueSeCobran } from './DialogoMes.jsx';
 import { MesesMensualidad } from './MesesMensualidad.jsx';
 import './mensualidades.css';
+import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
+import { avisar } from '../../compartido/ui/avisos.js';
 
 const ESTADO = {
   pagada: { texto: 'Al día', icono: 'bien' },
@@ -45,7 +47,7 @@ export function PaginaMensualidades() {
       </div>
 
       {(error || pagos.error) && <p className="error">{error ?? pagos.error}</p>}
-      {cargando && !datos && <p className="vacio">Cargando…</p>}
+      {cargando && !datos && <Esqueleto />}
 
       {datos && (
         <dl className="mens-resumen">
@@ -191,7 +193,9 @@ function FormularioMensualidad({ buseta, general, alGuardar }) {
       }
       return true;
     });
-    if (r) alGuardar();
+    if (!r) return;
+    avisar(`Mensualidad de la ${buseta.numeroInterno} guardada`);
+    alGuardar();
   }
 
   return (
