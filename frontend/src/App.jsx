@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { Buscador } from './compartido/layout/Buscador.jsx';
 import { Panel } from './compartido/layout/Panel.jsx';
 import { CapaAvisos } from './compartido/ui/Avisos.jsx';
 import { RutaProtegida } from './compartido/sesion/RutaProtegida.jsx';
@@ -40,7 +41,17 @@ export default function App() {
           </Route>
 
           <Route element={<RutaProtegida rol="admin" />}>
-            <Route path="/admin" element={<Panel menu={menuAdmin} base="/admin" acciones={<Campana />} />}>
+            <Route
+              path="/admin"
+              element={
+                <Panel
+                  menu={menuAdmin}
+                  base="/admin"
+                  acciones={<Campana />}
+                  buscador={<Buscador menu={menuAdmin} base="/admin" />}
+                />
+              }
+            >
               {rutasDe(modulosAdmin)}
             </Route>
           </Route>

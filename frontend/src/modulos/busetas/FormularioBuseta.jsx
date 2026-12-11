@@ -267,11 +267,11 @@ export function FormularioBuseta({ inicial, alGuardar }) {
             </button>
           )}
           {paso < 2 ? (
-            <button type="button" className="boton-principal" onClick={seguir}>
+            <button key="siguiente" type="button" className="boton-principal" onClick={seguir}>
               Siguiente
             </button>
           ) : (
-            <button type="submit" className="boton-principal" disabled={enviando}>
+            <button key="crear" type="submit" className="boton-principal" disabled={enviando}>
               {enviando ? 'Creando…' : 'Crear buseta'}
             </button>
           )}

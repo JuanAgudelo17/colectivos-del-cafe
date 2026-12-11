@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { cloneElement, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { busetaInicial, recordarBuseta } from '../sesion/busetaElegida.js';
 import { useSesion } from '../sesion/contexto.js';
@@ -28,7 +28,7 @@ function useEsCelular() {
 // del contenido en el computador).
 // `menu`: [{ grupo, modulos: [{ id, titulo, icono, ruta, Pagina } | { id, titulo, icono, fase }] }]
 // `acciones` (ej. la campanita) va en la barra lateral o en la del celular, en una sola.
-export function Panel({ menu, base, acciones = null }) {
+export function Panel({ menu, base, acciones = null, buscador = null }) {
   const esCelular = useEsCelular();
   const { usuario, cerrarSesion } = useSesion();
   const navegar = useNavigate();
@@ -154,6 +154,7 @@ export function Panel({ menu, base, acciones = null }) {
           </Link>
           {!esCelular && acciones}
         </div>
+        {!esCelular && buscador && <div className="lateral-buscar">{cloneElement(buscador, { ancho: true })}</div>}
         {navegacion}
         {cuenta}
       </aside>
@@ -171,6 +172,7 @@ export function Panel({ menu, base, acciones = null }) {
           </Link>
         </span>
         <span className="barra-movil-acciones">
+          {esCelular && buscador}
           {esCelular && acciones}
           <button
             type="button"

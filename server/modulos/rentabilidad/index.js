@@ -8,3 +8,5 @@ export default {
   router,
   restricciones: {},
 };
+
+export { busetasBajoMeta } from './datos.js';

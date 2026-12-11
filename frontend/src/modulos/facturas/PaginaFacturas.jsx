@@ -29,13 +29,21 @@ export function PaginaFacturas() {
   const ruta = `/facturas?anio=${periodo.anio}&mes=${periodo.mes}${busetaId ? `&busetaId=${busetaId}` : ''}`;
   const { datos, error, cargando, recargar } = useDatos(ruta);
   const facturas = datos?.facturas ?? [];
-  // Las descripciones que más se han usado este mes (sugerencias al registrar).
+  // Las descripciones que más se han usado este mes, por categoría (sugerencias al registrar).
   const conteo = {};
-  for (const f of facturas) conteo[f.descripcion] = (conteo[f.descripcion] ?? 0) + 1;
-  const recientes = Object.entries(conteo)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([d]) => d);
+  for (const f of facturas) {
+    const de = (conteo[f.categoria] ??= {});
+    de[f.descripcion] = (de[f.descripcion] ?? 0) + 1;
+  }
+  const recientes = Object.fromEntries(
+    Object.entries(conteo).map(([c, de]) => [
+      c,
+      Object.entries(de)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([d]) => d),
+    ]),
+  );
   const porCategoria = Object.keys(CATEGORIAS)
     .map((c) => [c, facturas.filter((f) => f.categoria === c).reduce((t, f) => t + f.precio, 0)])
     .filter(([, total]) => total > 0);

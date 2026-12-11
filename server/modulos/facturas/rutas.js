@@ -71,6 +71,22 @@ router.get('/', async (req, res) => {
   res.json({ facturas, total: facturas.reduce((t, f) => t + f.precio, 0), diasEdicion: DIAS_EDICION });
 });
 
+// Buscador del admin: facturas por descripción (las más recientes primero).
+router.get('/buscar', requiereRol('admin'), async (req, res) => {
+  const q = String(req.query.q ?? '').trim().slice(0, 60);
+  if (q.length < 2) return res.json({ facturas: [] });
+  const { rows } = await req.app.locals.db.query(
+    `SELECT f.id, f.fecha::text AS fecha, f.descripcion, f.precio, f.categoria,
+            b.id AS "busetaId", b.numero_interno AS "numeroInterno"
+       FROM factura f JOIN buseta b ON b.id = f.buseta_id
+      WHERE f.descripcion ILIKE $1
+      ORDER BY f.fecha DESC, f.id DESC
+      LIMIT 8`,
+    [`%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`],
+  );
+  res.json({ facturas: rows });
+});
+
 router.post('/', async (req, res) => {
   const db = req.app.locals.db;
   const datos = validar(facturaEsquema, req.body);

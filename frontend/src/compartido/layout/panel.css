@@ -330,3 +330,165 @@
   min-height: 40px;
   font-weight: 600;
 }
+
+/* Lupa y campanita juntas */
+.acciones-panel {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---- Buscador (Ctrl+K) ---- */
+.buscador {
+  width: min(600px, calc(100vw - 24px));
+  max-height: min(560px, calc(100dvh - 48px));
+  margin-top: 10vh;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.buscador::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.buscador-entrada {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.buscador-entrada input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font-size: var(--texto-sub);
+}
+
+.buscador-entrada kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.buscador-vacio {
+  margin: 0;
+  padding: 18px 16px;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.buscador-lista {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.buscador-lista button {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.buscador-lista button.activo {
+  background: var(--niebla);
+}
+
+.buscador-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radio);
+  background: var(--niebla-oscura);
+}
+
+.buscador-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.buscador-texto strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buscador-texto small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buscador-tipo {
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  color: var(--pizarra);
+}
+
+.acciones-panel .campana {
+  width: 36px;
+  height: 36px;
+}
+
+.lateral-marca .marca {
+  white-space: nowrap;
+}
+
+/* Buscador ancho en la barra lateral (computador) */
+.lateral-buscar {
+  padding: 0 16px 8px;
+}
+
+.buscador-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: var(--radio);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--ceniza);
+  font: inherit;
+  font-size: var(--texto-sm);
+  cursor: pointer;
+}
+
+.buscador-barra:hover {
+  border-color: rgb(255 255 255 / 0.4);
+  color: var(--blanco);
+}
+
+.buscador-barra span {
+  flex: 1;
+  text-align: left;
+}
+
+.buscador-barra kbd {
+  padding: 1px 6px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 4px;
+  font-size: 11px;
+}

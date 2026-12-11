@@ -768,3 +768,32 @@
 .eqsg-guaca strong {
   color: var(--negro);
 }
+
+/* Este mes frente al anterior */
+.mp-comparado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  font-size: var(--texto-sm);
+  color: var(--ceniza);
+}
+
+.mp-comparado span:not(:first-child) {
+  padding: 2px 10px;
+  border-radius: var(--pildora);
+  font-weight: 600;
+}
+
+.mp-sube {
+  background: rgb(122 211 154 / 0.18);
+  color: #7ad39a;
+}
+
+.mp-baja {
+  background: rgb(255 138 128 / 0.18);
+  color: #ff8a80;
+}

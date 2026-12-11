@@ -8,6 +8,7 @@ import conductores from './conductores/index.js';
 import dashboard from './dashboard/index.js';
 import documentos from './documentos/index.js';
 import facturas, { misFacturas } from './facturas/index.js';
+import historial from './historial/index.js';
 import errores from './errores/index.js';
 import miBuseta from './mi-buseta/index.js';
 import miProducido from './mi-producido/index.js';
@@ -22,7 +23,7 @@ export const menuAdmin = [
   { grupo: 'General', modulos: [dashboard] },
   { grupo: 'Contabilidad', modulos: [producido, facturas, mensualidades, rentabilidad, ranking] },
   { grupo: 'Flota', modulos: [busetas, conductores] },
-  { grupo: 'Sistema', modulos: [errores] },
+  { grupo: 'Sistema', modulos: [historial, errores] },
 ];
 
 export const menuConductor = [

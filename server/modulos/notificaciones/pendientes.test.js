@@ -74,3 +74,41 @@ test('el aviso semanal de pendientes le llega solo al admin, una vez por semana'
   assert.equal(lunes[0].cuerpo, 'Falta cerrar noviembre · 1 buseta sin conductor');
   assert.equal(lunes[0].clave, jueves[0].clave, 'misma semana, misma clave: no se repite');
 });
+
+test('mensualidad: aviso 3 días antes a quien la paga y semanal si está vencida; producido bajo al admin', () => {
+  const base = {
+    usuarios: [
+      { id: 1, rol: 'admin', busetaId: null },
+      { id: 2, rol: 'conductor', busetaId: 5 },
+      { id: 3, rol: 'propietario', busetaId: null },
+    ],
+    busetas: [
+      { id: 5, numeroInterno: '2031', activo: true, propietario: { id: 3 }, documentos: {} },
+      { id: 6, numeroInterno: '2007', activo: true, propietario: { id: 3 }, documentos: {} },
+    ],
+    flota: [],
+    colpass: [],
+  };
+  const avisos = armarRecordatorios({
+    ...base,
+    hoy: '2026-12-03',
+    mensualidades: [
+      { busetaId: 5, paga: 'conductor', actual: { anio: 2026, mes: 12, vence: '2026-12-05', valor: 25000, estado: 'pendiente' }, mesesVencidos: 0, deuda: 0 },
+      { busetaId: 6, paga: 'propietario', actual: { anio: 2026, mes: 12, vence: '2026-12-20', valor: 30000, estado: 'pendiente' }, mesesVencidos: 2, deuda: 60000 },
+    ],
+    bajoMeta: [{ busetaId: 5, numeroInterno: '2031', meta: 450000, dias: [{ ingreso: 300000 }, { ingreso: 320000 }, { ingreso: 280000 }] }],
+  });
+  const mens = avisos.filter((a) => a.tipo === 'mensualidad');
+  assert.deepEqual(
+    mens.map((a) => [a.usuarioId, a.titulo]),
+    [
+      [2, 'Tu mensualidad vence el 05/12/2026'],
+      [3, 'Tienes 2 mensualidades vencidas'],
+    ],
+  );
+  assert.match(mens[1].url, /buseta=6/);
+  const bajo = avisos.filter((a) => a.clave.startsWith('bajo:'));
+  assert.equal(bajo.length, 1);
+  assert.equal(bajo[0].usuarioId, 1);
+  assert.match(bajo[0].cuerpo, /\$ 450\.000/);
+});

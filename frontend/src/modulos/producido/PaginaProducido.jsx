@@ -13,6 +13,7 @@ import { CierreMes } from './CierreMes.jsx';
 import { Conciliacion } from './Conciliacion.jsx';
 import { CuadriculaMes } from './CuadriculaMes.jsx';
 import { DescargarExcel } from './DescargarExcel.jsx';
+import { DescargarInforme } from './DescargarInforme.jsx';
 import { DescargarPdf } from './DescargarPdf.jsx';
 import { DigitarPlanillas } from './DigitarPlanillas.jsx';
 import { FormularioLiquidacion } from './FormularioLiquidacion.jsx';
@@ -128,6 +129,13 @@ export function PaginaProducido() {
           </button>
           <DescargarPdf mes={mes} />
           <DescargarExcel mes={mes} />
+          <DescargarInforme
+            mes={mes}
+            rutaAnterior={
+              mes &&
+              `/producido?busetaId=${mes.buseta.id}&anio=${mes.mes === 1 ? mes.anio - 1 : mes.anio}&mes=${mes.mes === 1 ? 12 : mes.mes - 1}`
+            }
+          />
           <ImprimirConstancias busetas={busetas ?? []} periodo={periodo} />
         </div>
       </div>

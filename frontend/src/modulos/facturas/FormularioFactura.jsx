@@ -22,9 +22,9 @@ const SUGERIDAS = {
 // Registrar una factura: la foto primero (en el celular abre la cámara), la
 // categoría en fichas, la descripción (con sugerencias), el precio y la fecha.
 // "Guardar y registrar otra" deja el formulario abierto. `recientes`: las
-// descripciones que más se han usado (van primero en las sugerencias).
+// descripciones que más se han usado, por categoría (van primero en las sugerencias).
 // `busetas`: solo para el admin (elige de qué buseta es).
-export function FormularioFactura({ busetas = null, busetaInicial = null, recientes = [], alGuardar }) {
+export function FormularioFactura({ busetas = null, busetaInicial = null, recientes = {}, alGuardar }) {
   const vacio = (base = {}) => ({
     fecha: base.fecha ?? hoyBogota(),
     categoria: base.categoria ?? 'mantenimiento',
@@ -52,7 +52,7 @@ export function FormularioFactura({ busetas = null, busetaInicial = null, recien
   const errorDe = (c) => campos[c] ?? (tocados[c] ? local[c] : null);
   const tocar = (c) => () => setTocados((t) => ({ ...t, [c]: true }));
 
-  const sugerencias = [...new Set([...recientes, ...(SUGERIDAS[datos.categoria] ?? [])])]
+  const sugerencias = [...new Set([...(recientes[datos.categoria] ?? []), ...(SUGERIDAS[datos.categoria] ?? [])])]
     .filter((s) => s.toLowerCase() !== datos.descripcion.trim().toLowerCase())
     .slice(0, 6);
 

@@ -3,41 +3,13 @@ import { ErrorHttp } from '../../compartido/http/errores.js';
 import { validar } from '../../compartido/http/validacion.js';
 import { hoyBogota, mesActualBogota } from '../../compartido/fecha.js';
 import { ROLES_BUSETA, alcance, autenticar, requiereRol } from '../../compartido/seguridad/middleware.js';
-import { listarBusetas } from '../busetas/index.js';
-import { datosDelAnio, parametrosDelMes, primerAnio, rangoDelMes } from '../producido/index.js';
-import { armarAnio } from './calculo.js';
+import { rangoDelMes } from '../producido/index.js';
+import { calcularAnio } from './datos.js';
 import { anioConsulta } from './esquemas.js';
 import { metaDiaria, proyectarMes } from './proyeccion.js';
 
 const router = Router();
 
-// Rentabilidad de un año de las busetas que pase el filtro, con los años que
-// tienen datos (del primero al actual, el más reciente primero) para el selector.
-async function calcularAnio(db, anio, mesActual, filtro = () => true) {
-  const meses = Array.from({ length: 12 }, (_, i) => i + 1);
-  const [busetas, { dias, ajustes, cierres, nominas, valores }, parametros, primero] = await Promise.all([
-    listarBusetas(db),
-    datosDelAnio(db, anio),
-    Promise.all(meses.map((mes) => parametrosDelMes(db, rangoDelMes(anio, mes).hasta))),
-    primerAnio(db),
-  ]);
-
-  const resultado = armarAnio({
-    anio,
-    mesActual,
-    busetas: busetas.filter(filtro),
-    dias,
-    ajustes,
-    cierres,
-    nominas,
-    valores,
-    parametrosPorMes: Object.fromEntries(meses.map((mes, i) => [mes, parametros[i]])),
-  });
-
-  const desde = Math.min(primero ?? mesActual.anio, mesActual.anio);
-  const anios = Array.from({ length: mesActual.anio - desde + 1 }, (_, i) => mesActual.anio - i);
-  return { resultado, anios };
-}
 
 // ---- Conductor: la rentabilidad de su buseta (nunca la de otras) ---------------
 router.get('/mia', autenticar, requiereRol(...ROLES_BUSETA), async (req, res) => {

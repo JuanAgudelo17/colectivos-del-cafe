@@ -37,6 +37,7 @@ const ICONO = {
   producido: 'dinero',
   error: 'alerta',
   pendientes: 'listo',
+  mensualidad: 'calendario',
 };
 
 // Hoy / Esta semana / Antes (hora del celular).

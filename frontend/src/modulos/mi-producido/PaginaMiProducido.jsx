@@ -5,7 +5,7 @@ import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useMesVigente } from '../../compartido/utilidades/useMesVigente.js';
 import { rutaMio, tieneDatos } from './mesMio.js';
 import { AvisoColpass } from '../colpass/index.js';
-import { DescargarExcel, DescargarPdf, LiquidacionCooperativa } from '../producido/index.js';
+import { DescargarExcel, DescargarInforme, DescargarPdf, LiquidacionCooperativa } from '../producido/index.js';
 import { EnQueSeGasto } from './EnQueSeGasto.jsx';
 import { GraficaDias } from './GraficaDias.jsx';
 import { ListaDias } from './ListaDias.jsx';
@@ -57,6 +57,10 @@ export function PaginaMiProducido() {
               <>
                 <DescargarPdf mes={vigente} conductor={usuario.nombre} />
                 <DescargarExcel mes={vigente} />
+                <DescargarInforme
+                  mes={vigente}
+                  rutaAnterior={rutaMio(vigente.mes === 1 ? { anio: vigente.anio - 1, mes: 12 } : { anio: vigente.anio, mes: vigente.mes - 1 })}
+                />
               </>
             )}
           </div>
@@ -101,6 +105,7 @@ function Mes({ mes, enCurso }) {
   const promedio = trabajados.length > 0 ? Math.round(totales.ingreso / trabajados.length) : 0;
   const mejor = trabajados.reduce((m, d) => (d.ingreso > (m?.ingreso ?? 0) ? d : m), null);
   const conGuaca = totales.acpmCredito > 0;
+  const anterior = useDatos(rutaMio(mesAnterior(mes))).datos;
 
   return (
     <div className="mp-cuerpo">
@@ -126,6 +131,7 @@ function Mes({ mes, enCurso }) {
             </div>
           )}
         </dl>
+        <Comparado mes={mes} anterior={anterior} enCurso={enCurso} />
       </section>
 
       <section className="mp-datos" aria-label="Datos del mes">
@@ -170,5 +176,39 @@ function Dato({ texto, valor, nota }) {
       <strong>{valor}</strong>
       {nota && <small>{nota}</small>}
     </div>
+  );
+}
+
+const mesAnterior = ({ anio, mes }) => (mes === 1 ? { anio: anio - 1, mes: 12 } : { anio, mes: mes - 1 });
+const porcentaje = (actual, antes) => (antes > 0 ? Math.round(((actual - antes) / antes) * 100) : null);
+
+// Este mes frente al anterior. Mes terminado: el producido y el neto totales. Mes
+// en curso: el promedio por día trabajado (los totales todavía no se pueden comparar).
+function Comparado({ mes, anterior, enCurso }) {
+  if (!anterior?.buseta || !anterior.resumen || anterior.resumen.bruto <= 0) return null;
+  const nombre = nombreMes(anterior.anio, anterior.mes).replace(/ de \d+$/, '');
+  const diasAntes = anterior.resumen.diasTrabajados || 0;
+  const diasAhora = mes.resumen.diasTrabajados || 0;
+  const filas = enCurso
+    ? [
+        diasAhora && diasAntes
+          ? ['Promedio por día', porcentaje(mes.resumen.bruto / diasAhora, anterior.resumen.bruto / diasAntes)]
+          : null,
+      ]
+    : [
+        ['Producido', porcentaje(mes.resumen.bruto, anterior.resumen.bruto)],
+        ['Neto', anterior.resumen.neto > 0 ? porcentaje(mes.resumen.neto, anterior.resumen.neto) : null],
+      ];
+  const validas = filas.filter((f) => f && f[1] !== null);
+  if (!validas.length) return null;
+  return (
+    <p className="mp-comparado">
+      <span>Frente a {nombre}:</span>
+      {validas.map(([texto, p]) => (
+        <span key={texto} className={p >= 0 ? 'mp-sube' : 'mp-baja'}>
+          {texto} {p >= 0 ? '▲' : '▼'} {Math.abs(p)} %
+        </span>
+      ))}
+    </p>
   );
 }
