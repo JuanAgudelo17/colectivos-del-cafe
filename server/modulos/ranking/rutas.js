@@ -26,7 +26,7 @@ router.get('/', async (req, res) => {
   const cierreDe = new Map(cierres.map((c) => [c.busetaId, c]));
   // Las propias: la del conductor o todas las del propietario.
   const propias = new Set(
-    req.usuario.rol === 'propietario' ? req.usuario.busetas.map((b) => b.id) : [alcance(req.usuario).busetaId],
+    req.usuario.busetas ? req.usuario.busetas.map((b) => b.id) : [alcance(req.usuario).busetaId],
   );
 
   const filas = busetas

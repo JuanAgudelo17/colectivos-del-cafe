@@ -688,3 +688,169 @@
     width: 100%;
   }
 }
+
+/* ---- Documentos de la flota (cuadrícula con punto, fecha y cuánto falta) ---- */
+.df-leyenda {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: var(--texto-sm);
+  color: var(--pizarra);
+}
+
+.df-leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.df-leyenda strong {
+  color: var(--negro);
+}
+
+.df-punto {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bien-texto);
+}
+
+.df-leyenda-por_vencer .df-punto,
+.df-por_vencer .df-punto {
+  background: #d99a1e;
+}
+
+.df-leyenda-vencido .df-punto,
+.df-vencido .df-punto {
+  background: var(--critico-texto);
+}
+
+.df-leyenda-sin_fecha .df-punto,
+.df-sin_fecha .df-punto {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ceniza);
+}
+
+.df-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.df {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.df thead th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linea);
+  background: var(--niebla);
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+  text-align: left;
+}
+
+.df tbody tr + tr > * {
+  border-top: 1px solid var(--linea);
+}
+
+.df tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 10px 12px;
+  background: var(--blanco);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.df thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.df tbody th a {
+  display: inline-flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.df tbody th a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.df tbody th small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+  font-weight: 400;
+}
+
+.df-malos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--pildora);
+  background: var(--critico-texto);
+  color: var(--blanco);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: top;
+}
+
+.df-celda {
+  display: table-cell;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.df-celda .df-punto {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.df-fecha {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.df-celda small {
+  display: block;
+  margin-left: 16px;
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.df-vencido small,
+.df-vencido .df-fecha {
+  color: var(--critico-texto);
+}
+
+.df-por_vencer small {
+  color: var(--advertencia-texto);
+  font-weight: 600;
+}
+
+.df-sin_fecha .df-fecha,
+.df-sin_fecha small {
+  color: var(--ceniza);
+}

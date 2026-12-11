@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { useSesion } from '../../compartido/sesion/contexto.js';
 import { Alerta } from '../../compartido/ui/Alerta.jsx';
-import { EstadoDocumento } from '../../compartido/ui/EstadoDocumento.jsx';
 import { Icono, IconoEstado } from '../../compartido/ui/Iconos.jsx';
 import { DOCUMENTOS, cifraDocumento, requiereAtencion } from '../../compartido/utilidades/documentos.js';
 import { fecha, fechaLargaHoy, hoyBogota, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { requiereAtencion as mantenimientoRequiereAtencion, textoEstado } from '../mantenimiento/index.js';
+import { DocumentosFlota } from './DocumentosFlota.jsx';
 import { ResumenFlota } from './ResumenFlota.jsx';
 import { SolicitudesRecuperacion } from './SolicitudesRecuperacion.jsx';
 import './dashboard.css';
@@ -223,41 +223,7 @@ export function Dashboard() {
         </section>
       )}
 
-      {busetas.length > 0 && (
-        <section className="dashboard-documentos" aria-labelledby="titulo-documentos-flota">
-          <div className="seccion-encabezado">
-            <h2 id="titulo-documentos-flota">Documentos de la flota</h2>
-          </div>
-          <div className="tabla-contenedor">
-            <table className="tabla tabla-documentos">
-              <thead>
-                <tr>
-                  <th>Buseta</th>
-                  {DOCUMENTOS.map(({ clave, nombre }) => (
-                    <th key={clave}>{nombre}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {busetas.map((b) => (
-                  <tr key={b.id}>
-                    <td>
-                      <Link to={`busetas/${b.id}`}>
-                        <strong>{b.numeroInterno}</strong> · {b.placa}
-                      </Link>
-                    </td>
-                    {DOCUMENTOS.map(({ clave, nombre }) => (
-                      <td key={clave} data-etiqueta={nombre}>
-                        <EstadoDocumento documento={b.documentos[clave]} compacto />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+      {busetas.length > 0 && <DocumentosFlota busetas={busetas} />}
     </>
   );
 }

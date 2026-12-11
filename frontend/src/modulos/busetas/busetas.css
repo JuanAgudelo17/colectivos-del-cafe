@@ -266,3 +266,131 @@
   margin-top: auto;
   padding: 14px 18px 18px;
 }
+
+/* ---- Formulario de buseta: secciones, cupo en dos opciones y documentos ---- */
+.fb-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.fb-seccion h3 {
+  margin: 0;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pizarra);
+}
+
+.fb-seccion .ayuda {
+  margin: -4px 0 0;
+}
+
+.fb-opciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fb-opcion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.fb-opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fb-opcion small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+}
+
+.fb-opcion.activo {
+  border-color: var(--negro);
+  box-shadow: inset 0 0 0 1px var(--negro);
+}
+
+.fb-opcion:has(input:focus-visible) {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.fb-docs {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.fb-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+
+.fb-doc-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.fb-doc-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--texto-caption);
+  font-weight: 600;
+  color: var(--bien-texto);
+}
+
+.fb-doc-por_vencer .fb-doc-estado {
+  color: var(--advertencia-texto);
+}
+
+.fb-doc-vencido .fb-doc-estado {
+  color: var(--critico-texto);
+}
+
+.fb-doc-sin_fecha .fb-doc-estado {
+  color: var(--pizarra);
+}
+
+.fb-doc-fecha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-doc-fecha input {
+  min-width: 0;
+}
+
+.fb-doc-fecha .boton-secundario-oscuro {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+.fb-guardar {
+  position: sticky;
+  bottom: 0;
+}

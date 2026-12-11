@@ -43,6 +43,25 @@ test('estado: pagada, vencida (pasó el día de pago) o pendiente; deuda y el pr
   assert.equal(estadoMensualidad({ config: CONFIG, pagos: [], historial: HISTORIAL, hoy: '2026-12-06' }).actual.estado, 'vencida');
 });
 
+test('meses que no se cobran: no suman deuda ni son el próximo por pagar', () => {
+  // La 2031: junio, julio y agosto; septiembre a noviembre no se cobran; diciembre sí.
+  const e = estadoMensualidad({
+    config: { ...CONFIG, desde: '2026-06-01', valor: null, valorHasta: null },
+    pagos: [6, 7, 8].map((mes, i) => ({ id: i + 1, anio: 2026, mes, valor: 30000, fecha: `2026-0${mes}-02` })),
+    libres: [9, 10, 11].map((mes) => ({ anio: 2026, mes })),
+    historial: HISTORIAL,
+    hoy: '2026-12-11',
+    ultimos: 12,
+  });
+  assert.deepEqual(
+    e.meses.map((m) => m.estado),
+    ['pagada', 'pagada', 'pagada', 'libre', 'libre', 'libre', 'vencida'],
+  );
+  assert.equal(e.deuda, 30000);
+  assert.equal(e.mesesVencidos, 1);
+  assert.deepEqual([e.porPagar.anio, e.porPagar.mes], [2026, 12]);
+});
+
 // ---- API ------------------------------------------------------------------------
 let db;
 let servidor;
@@ -103,4 +122,16 @@ test('el admin registra el pago del mes (con su valor) y lo puede quitar', async
   const quitar = await pedir('DELETE', `/1/pagos/${r.cuerpo.pagos[0].id}`, admin);
   assert.deepEqual(quitar.cuerpo.pagos, []);
   assert.equal((await pedir('POST', '/2/pagos', admin, { anio, mes })).status, 400, 'sin configurar no hay pagos');
+});
+
+test('el admin escoge qué meses no se cobran (por año o uno por uno)', async () => {
+  await pedir('PUT', '/1', admin, { paga: 'propietario', valor: 25000, desde: `${anio - 1}-01`, diaPago: 28 });
+  const r = await pedir('PUT', '/1/libres', admin, { anio: anio - 1, meses: [9, 10, 11] });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.cuerpo.libres.map((l) => l.mes), [9, 10, 11]);
+  const uno = await pedir('PUT', `/1/meses/${anio - 1}/10`, admin, { cobrar: true });
+  assert.deepEqual(uno.cuerpo.libres.map((l) => l.mes), [9, 11]);
+  const lista = (await pedir('GET', '', admin)).cuerpo.busetas.find((b) => b.id === 1);
+  assert.deepEqual(lista.libres.map((l) => l.mes), [9, 11]);
+  assert.equal((await pedir('PUT', '/1/libres', carlos, { anio, meses: [] })).status, 403);
 });

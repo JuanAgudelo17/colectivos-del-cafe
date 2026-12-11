@@ -9,12 +9,14 @@ async function buscarUsuarioSesion(db, id) {
             u.buseta_id             AS "busetaId",
             u.debe_cambiar_password AS "debeCambiarPassword",
             u.sesion_version        AS "sesionVersion",
-            CASE WHEN u.rol = 'propietario' THEN COALESCE(
+            COALESCE(
               (SELECT json_agg(json_build_object('id', b.id, 'numeroInterno', b.numero_interno, 'placa', b.placa)
                                ORDER BY b.numero_interno)
                  FROM buseta b
                 WHERE b.propietario_id = u.id AND b.activo),
-              '[]'::json) END     AS busetas
+              '[]'::json)          AS propias,
+            (SELECT json_build_object('id', b.id, 'numeroInterno', b.numero_interno, 'placa', b.placa)
+               FROM buseta b WHERE b.id = u.buseta_id) AS asignada
        FROM usuario u
       WHERE u.id = $1 AND u.activo`,
     [id],
@@ -25,13 +27,20 @@ async function buscarUsuarioSesion(db, id) {
 // El usuario como lo ve la app (lo que devuelven /auth/yo y el login). Propietario:
 // sus busetas y la elegida (`pedida`, del encabezado X-Buseta) si es suya; si no,
 // la primera. Así todo lo del conductor le sirve igual, una buseta a la vez.
+// Conductor que además es dueño de busetas: ve la suya como conductor y las otras
+// como dueño, con el mismo selector (`busetas` = la asignada + las propias).
 export async function usuarioDeSesion(db, id, pedida = null) {
   const encontrado = await buscarUsuarioSesion(db, id);
   if (!encontrado) return null;
-  const { busetas, ...usuario } = encontrado;
-  if (usuario.rol === 'propietario') {
-    usuario.busetas = (busetas ?? []).map((b) => ({ ...b, id: Number(b.id) }));
-    usuario.busetaId = (usuario.busetas.find((b) => b.id === Number(pedida)) ?? usuario.busetas[0])?.id ?? null;
+  const { propias: crudas, asignada, ...usuario } = encontrado;
+  const propias = (crudas ?? []).map((b) => ({ ...b, id: Number(b.id) }));
+  usuario.busetaAsignada = usuario.busetaId;
+  if (usuario.rol === 'propietario' || propias.length > 0) {
+    const conAsignada = asignada && !propias.some((b) => b.id === Number(asignada.id));
+    usuario.busetas = [...(conAsignada ? [{ ...asignada, id: Number(asignada.id) }] : []), ...propias];
+    usuario.busetasPropias = propias.map((b) => b.id);
+    const elegida = usuario.busetas.find((b) => b.id === Number(pedida));
+    usuario.busetaId = (elegida ?? usuario.busetas[0])?.id ?? null;
   }
   return usuario;
 }
@@ -79,6 +88,12 @@ export const ROLES_BUSETA = ['conductor', 'propietario'];
 // Propietario: la buseta elegida, con todos sus registros (de cualquier conductor).
 export function alcance(usuario) {
   if (usuario.rol === 'admin') return { busetaId: null, conductorId: null };
-  if (usuario.rol === 'propietario') return { busetaId: usuario.busetaId, conductorId: null };
+  // Dueño de la buseta elegida (propietario, o conductor que también es dueño): todo de esa buseta.
+  if (usuario.rol === 'propietario' || usuario.busetasPropias?.includes(usuario.busetaId)) {
+    return { busetaId: usuario.busetaId, conductorId: null };
+  }
   return { busetaId: usuario.busetaId, conductorId: usuario.id };
 }
+
+// ¿Es dueño de esta buseta? (propietario o conductor que también es propietario)
+export const esDuenoDe = (usuario, busetaId) => Boolean(usuario.busetasPropias?.includes(busetaId));

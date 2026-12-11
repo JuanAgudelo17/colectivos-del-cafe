@@ -48,9 +48,9 @@ export function Panel({ menu, base, acciones = null }) {
   const { pathname, hash, key, search } = useLocation();
   const enInicio = pathname.replace(/\/$/, '') === base;
 
-  // Propietario: la buseta que está viendo. Todo lo de adentro se vuelve a cargar
-  // al cambiarla (el Outlet lleva su id como key).
-  const esPropietario = usuario.rol === 'propietario';
+  // Propietario o conductor que también es dueño: la buseta que está viendo. Todo
+  // lo de adentro se vuelve a cargar al cambiarla (el Outlet lleva su id como key).
+  const esPropietario = Array.isArray(usuario.busetas);
   const [buseta, setBuseta] = useState(() => {
     if (!esPropietario) return null;
     const id = busetaInicial(usuario, search);

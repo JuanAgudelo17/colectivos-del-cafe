@@ -8,6 +8,7 @@ const ESTADO = {
   pagada: { texto: 'Pagada', icono: 'bien' },
   pendiente: { texto: 'Por pagar', icono: 'pronto' },
   vencida: { texto: 'Vencida', icono: 'vencido' },
+  libre: { texto: 'No se cobra', icono: 'sin_fecha' },
 };
 const mesCorto = (anio, mes) => nombreMes(anio, mes).replace(/ de \d+$/, '').replace(/^./, (l) => l.toUpperCase());
 
@@ -35,7 +36,9 @@ export function TarjetaMensualidad() {
         </span>
         <span className="mb-mensualidad-detalle">
           {mesCorto(actual.anio, actual.mes)} · <strong>{pesos(actual.valor)}</strong> ·{' '}
-          {actual.pago
+          {actual.estado === 'libre'
+            ? 'este mes no se cobra'
+            : actual.pago
             ? `pagada el ${fecha(actual.pago.fecha)}`
             : actual.estado === 'vencida'
               ? `venció el ${fecha(actual.vence)}`

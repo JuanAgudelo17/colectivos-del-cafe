@@ -6,6 +6,7 @@ import { IconoEstado } from '../../compartido/ui/Iconos.jsx';
 import { hoyBogota, nombreMes, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { useEnvio } from '../../compartido/utilidades/useEnvio.js';
+import { DialogoMes, MesesQueSeCobran } from './DialogoMes.jsx';
 import { MesesMensualidad } from './MesesMensualidad.jsx';
 import './mensualidades.css';
 
@@ -14,7 +15,6 @@ const ESTADO = {
   pendiente: { texto: 'Por pagar', icono: 'pronto' },
   vencida: { texto: 'Debe', icono: 'vencido' },
 };
-const mesLargo = (anio, mes) => nombreMes(anio, mes).replace(/^./, (l) => l.toUpperCase());
 const aMes = (iso) => (iso ? iso.slice(0, 7) : '');
 const nombreDe = (iso) => nombreMes(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)));
 
@@ -26,19 +26,7 @@ export function PaginaMensualidades() {
   const [configurando, setConfigurando] = useState(null);
   const pagos = useEnvio();
 
-  async function tocarMes(buseta, m) {
-    if (m.pago) {
-      if (!window.confirm(`¿Quitar el pago de ${mesLargo(m.anio, m.mes)} de la ${buseta.numeroInterno}?`)) return;
-      const r = await pagos.enviar(() => api(`/mensualidades/${buseta.id}/pagos/${m.pago.id}`, { method: 'DELETE' }));
-      if (r) recargar();
-      return;
-    }
-    if (!window.confirm(`¿Registrar el pago de ${mesLargo(m.anio, m.mes)} (${pesos(m.valor)}) de la ${buseta.numeroInterno}?`)) return;
-    const r = await pagos.enviar(() =>
-      api(`/mensualidades/${buseta.id}/pagos`, { method: 'POST', cuerpo: { anio: m.anio, mes: m.mes } }),
-    );
-    if (r) recargar();
-  }
+  const [mesAbierto, setMesAbierto] = useState(null); // { buseta, mes }
 
   const conMensualidad = datos?.busetas.filter((b) => b.estado) ?? [];
   const sinConfigurar = datos?.busetas.filter((b) => !b.estado) ?? [];
@@ -51,7 +39,7 @@ export function PaginaMensualidades() {
         <div>
           <h1>Mensualidades</h1>
           <p className="subtitulo">
-            Quién paga cada buseta, cuánto y qué meses debe. Toca un mes para registrar o quitar su pago.
+            Quién paga cada buseta, cuánto y qué meses debe. Toca un mes para registrar pagos (uno o varios) o marcar que no se cobra.
           </p>
         </div>
       </div>
@@ -100,7 +88,7 @@ export function PaginaMensualidades() {
                     {config.valor ? `Propio${config.valorHasta ? ` hasta ${nombreDe(config.valorHasta)}` : ''}` : 'General'} · paga el día {config.diaPago}
                   </small>
                 </div>
-                <MesesMensualidad meses={estado.meses} alTocar={(m) => tocarMes(b, m)} />
+                <MesesMensualidad meses={estado.meses} alTocar={(m) => setMesAbierto({ buseta: b, mes: m })} />
                 <div className="mens-estado">
                   <span className="mens-chip">
                     <IconoEstado estado={ESTADO[visto].icono} tamano={12} /> {ESTADO[visto].texto}
@@ -137,6 +125,23 @@ export function PaginaMensualidades() {
       )}
 
       <Dialogo
+        abierto={mesAbierto !== null}
+        titulo={mesAbierto ? `Mensualidad de la ${mesAbierto.buseta.numeroInterno}` : ''}
+        alCerrar={() => setMesAbierto(null)}
+      >
+        {mesAbierto && (
+          <DialogoMes
+            buseta={mesAbierto.buseta}
+            mes={mesAbierto.mes}
+            alListo={() => {
+              setMesAbierto(null);
+              recargar();
+            }}
+          />
+        )}
+      </Dialogo>
+
+      <Dialogo
         abierto={configurando !== null}
         titulo={configurando ? `Mensualidad de la ${configurando.numeroInterno}` : ''}
         alCerrar={() => setConfigurando(null)}
@@ -168,10 +173,24 @@ function FormularioMensualidad({ buseta, general, alGuardar }) {
   });
   const { enviando, error, campos, enviar } = useEnvio();
   const cambiar = (campo) => (v) => setDatos((d) => ({ ...d, [campo]: v }));
+  // Meses que no se cobran, por año (solo se guardan los años que se tocaron).
+  const [anio, setAnio] = useState(() => Number(hoyBogota().slice(0, 4)));
+  const [libres, setLibres] = useState(() => {
+    const porAnio = {};
+    for (const l of buseta.libres ?? []) (porAnio[l.anio] ??= []).push(l.mes);
+    return porAnio;
+  });
+  const [tocados, setTocados] = useState(() => new Set());
 
   async function guardar(e) {
     e.preventDefault();
-    const r = await enviar(() => api(`/mensualidades/${buseta.id}`, { method: 'PUT', cuerpo: datos }));
+    const r = await enviar(async () => {
+      await api(`/mensualidades/${buseta.id}`, { method: 'PUT', cuerpo: datos });
+      for (const a of tocados) {
+        await api(`/mensualidades/${buseta.id}/libres`, { method: 'PUT', cuerpo: { anio: a, meses: libres[a] ?? [] } });
+      }
+      return true;
+    });
     if (r) alGuardar();
   }
 
@@ -229,6 +248,19 @@ function FormularioMensualidad({ buseta, general, alGuardar }) {
           error={campos.diaPago}
         />
       </div>
+
+      {datos.desde && (
+        <MesesQueSeCobran
+          anio={anio}
+          alCambiarAnio={setAnio}
+          desde={`${datos.desde}-01`}
+          libres={libres[anio] ?? []}
+          alCambiar={(meses) => {
+            setLibres((l) => ({ ...l, [anio]: meses }));
+            setTocados((t) => new Set(t).add(anio));
+          }}
+        />
+      )}
 
       <button type="submit" className="boton-principal" disabled={enviando}>
         {enviando ? 'Guardando…' : 'Guardar'}

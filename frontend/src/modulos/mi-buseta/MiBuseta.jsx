@@ -31,6 +31,7 @@ export function MiBuseta() {
   const buseta = datos?.buseta;
   const primerNombre = usuario.nombre.split(' ')[0];
   const esPropietario = usuario.rol === 'propietario';
+  const tieneSuyas = (usuario.busetas ?? []).length > 0;
 
   // Solo el conductor guarda datos para verlos sin señal.
   useEffect(() => {
@@ -49,7 +50,7 @@ export function MiBuseta() {
         </div>
       </div>
 
-      {esPropietario && (usuario.busetas ?? []).length > 0 && <MisBusetas elegida={buseta?.id} />}
+      {tieneSuyas && <MisBusetas elegida={buseta?.id} />}
 
       {error && <p className="error">{error}</p>}
       {cargando && !datos && <p className="vacio">Cargando…</p>}

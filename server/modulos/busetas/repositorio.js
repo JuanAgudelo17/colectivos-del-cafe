@@ -123,6 +123,9 @@ export async function cambiarFoto(db, id, fotoPath) {
 
 // ¿Es un propietario activo? (para asignarlo a una buseta)
 export async function esPropietarioActivo(db, id) {
-  const { rows } = await db.query(`SELECT 1 FROM usuario WHERE id = $1 AND rol = 'propietario' AND activo`, [id]);
+  const { rows } = await db.query(
+    `SELECT 1 FROM usuario WHERE id = $1 AND activo AND (rol = 'propietario' OR tambien_propietario)`,
+    [id],
+  );
   return rows.length > 0;
 }
