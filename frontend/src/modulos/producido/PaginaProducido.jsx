@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../../compartido/api.js';
-import { CampoSeleccion } from '../../compartido/ui/Campos.jsx';
 import { Dialogo } from '../../compartido/ui/Dialogo.jsx';
+import { SelectorFichas } from '../../compartido/ui/SelectorFichas.jsx';
 import { SelectorMes } from '../../compartido/ui/SelectorMes.jsx';
 import { mesActual, nombreMes } from '../../compartido/utilidades/formato.js';
+import { EncabezadoMes } from './EncabezadoMes.jsx';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { SeccionColpass } from '../colpass/index.js';
 import { AvisarConductor } from './AvisarConductor.jsx';
@@ -91,62 +92,79 @@ export function PaginaProducido() {
           <h1>Producido</h1>
           <p className="subtitulo">Registro diario de cada buseta y resumen del mes.</p>
         </div>
-        <div className="producido-herramientas">
-          <button
-            type="button"
-            className="boton-secundario-oscuro"
-            disabled={!mes || mes.cerrado || !rutas.datos}
-            onClick={() => setDialogo({ tipo: 'planillas' })}
-          >
-            Digitar planillas
-          </button>
-          <button
-            type="button"
-            className="boton-secundario-oscuro"
-            disabled={!mes || mes.cerrado}
-            onClick={() => setDialogo({ tipo: 'excel' })}
-          >
-            Pegar desde Excel
-          </button>
-          <button
-            type="button"
-            className="boton-secundario-oscuro"
-            disabled={!rutas.datos}
-            onClick={() => setDialogo({ tipo: 'tarifas' })}
-          >
-            Tarifas de rutas
-          </button>
-          <button type="button" className="boton-secundario-oscuro" onClick={() => setDialogo({ tipo: 'gastos' })}>
-            Gastos fijos
-          </button>
-          <button
-            type="button"
-            className="boton-secundario-oscuro"
-            disabled={!mes}
-            onClick={() => setDialogo({ tipo: 'liquidacion' })}
-          >
-            Liquidación de la cooperativa
-          </button>
-          <DescargarPdf mes={mes} />
-          <DescargarExcel mes={mes} />
-          <DescargarInforme
-            mes={mes}
-            rutaAnterior={
-              mes &&
-              `/producido?busetaId=${mes.buseta.id}&anio=${mes.mes === 1 ? mes.anio - 1 : mes.anio}&mes=${mes.mes === 1 ? 12 : mes.mes - 1}`
-            }
-          />
-          <ImprimirConstancias busetas={busetas ?? []} periodo={periodo} />
+      </div>
+
+      {/* Herramientas en tres grupos: registrar, descargar y ajustes. */}
+      <div className="prod-herramientas">
+        <div className="prod-grupo">
+          <span className="prod-grupo-titulo">Registrar</span>
+          <div className="prod-grupo-botones">
+            <button
+              type="button"
+              className="boton-secundario-oscuro"
+              disabled={!mes || mes.cerrado || !rutas.datos}
+              onClick={() => setDialogo({ tipo: 'planillas' })}
+            >
+              Digitar planillas
+            </button>
+            <button
+              type="button"
+              className="boton-secundario-oscuro"
+              disabled={!mes || mes.cerrado}
+              onClick={() => setDialogo({ tipo: 'excel' })}
+            >
+              Pegar desde Excel
+            </button>
+            <button
+              type="button"
+              className="boton-secundario-oscuro"
+              disabled={!mes}
+              onClick={() => setDialogo({ tipo: 'liquidacion' })}
+            >
+              Liquidación de la cooperativa
+            </button>
+          </div>
+        </div>
+        <div className="prod-grupo">
+          <span className="prod-grupo-titulo">Descargar</span>
+          <div className="prod-grupo-botones">
+            <DescargarPdf mes={mes} texto="PDF" />
+            <DescargarExcel mes={mes} texto="Excel" />
+            <DescargarInforme
+              mes={mes}
+              rutaAnterior={
+                mes &&
+                `/producido?busetaId=${mes.buseta.id}&anio=${mes.mes === 1 ? mes.anio - 1 : mes.anio}&mes=${mes.mes === 1 ? 12 : mes.mes - 1}`
+              }
+            />
+            <ImprimirConstancias busetas={busetas ?? []} periodo={periodo} texto="Constancias" />
+          </div>
+        </div>
+        <div className="prod-grupo">
+          <span className="prod-grupo-titulo">Ajustes</span>
+          <div className="prod-grupo-botones">
+            <button
+              type="button"
+              className="boton-secundario-oscuro"
+              disabled={!rutas.datos}
+              onClick={() => setDialogo({ tipo: 'tarifas' })}
+            >
+              Tarifas de rutas
+            </button>
+            <button type="button" className="boton-secundario-oscuro" onClick={() => setDialogo({ tipo: 'gastos' })}>
+              Gastos fijos
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="producido-filtros">
-        {busetas && (
-          <CampoSeleccion
+      <div className="prod-filtros">
+        {busetas && busetas.length > 0 && (
+          <SelectorFichas
             etiqueta="Buseta"
             valor={busetaId}
             alCambiar={setBusetaElegida}
-            opciones={busetas.map((b) => ({ valor: b.id, texto: `${b.numeroInterno} · ${b.placa}` }))}
+            opciones={busetas.map((b) => ({ valor: b.id, texto: b.numeroInterno, detalle: b.placa }))}
           />
         )}
         <SelectorMes valor={periodo} alCambiar={setPeriodo} />
@@ -158,23 +176,15 @@ export function PaginaProducido() {
 
       {mes && (
         <>
-          <div className="producido-contexto">
-            <h2>
-              {mes.buseta.numeroInterno} · {mes.buseta.placa}
-              <span> — {nombreMes(mes.anio, mes.mes)}</span>
-            </h2>
-            <p className="detalle">
-              Conductor: {mes.buseta.conductor?.nombre ?? 'sin asignar'}
-              {mes.cerrado && <span className="etiqueta etiqueta-oscura">Mes cerrado</span>}
+          <EncabezadoMes mes={mes}>
+            <CierreMes key={`cierre-${mes.buseta.id}-${mes.anio}-${mes.mes}`} mes={mes} alActualizar={alActualizar} />
+            <AvisarConductor key={`${mes.buseta.id}-${mes.anio}-${mes.mes}`} mes={mes} />
+          </EncabezadoMes>
+          {!mes.buseta.conductor && !mes.cerrado && (
+            <p className="aviso prod-sin-conductor">
+              Asigna un conductor a esta buseta (módulo Conductores) para poder registrar su producido.
             </p>
-            <div className="producido-acciones-mes">
-              <CierreMes key={`cierre-${mes.buseta.id}-${mes.anio}-${mes.mes}`} mes={mes} alActualizar={alActualizar} />
-              <AvisarConductor key={`${mes.buseta.id}-${mes.anio}-${mes.mes}`} mes={mes} />
-            </div>
-            {!mes.buseta.conductor && !mes.cerrado && (
-              <p className="aviso">Asigna un conductor a esta buseta (módulo Conductores) para poder registrar su producido.</p>
-            )}
-          </div>
+          )}
 
           <div className="producido-cuerpo">
             <CuadriculaMes

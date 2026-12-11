@@ -1,0 +1,60 @@
+.fichas {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ficha {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--negro);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.ficha:hover {
+  border-color: var(--negro);
+}
+
+.ficha:focus-visible {
+  outline: 2px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.ficha strong {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ficha small {
+  font-size: var(--texto-caption);
+  color: var(--pizarra);
+  white-space: nowrap;
+}
+
+.ficha-activa {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.ficha-activa small {
+  color: var(--ceniza);
+}

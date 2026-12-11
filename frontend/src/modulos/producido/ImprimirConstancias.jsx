@@ -6,7 +6,7 @@ import { nombreMes } from '../../compartido/utilidades/formato.js';
 // Constancias de verificación del mes (los papelitos de las planillas) en PDF
 // para imprimir y recortar: de toda la flota o de las busetas que se elijan.
 // Cada buseta empieza en hoja nueva. La librería del PDF se carga al generar.
-export function ImprimirConstancias({ busetas, periodo }) {
+export function ImprimirConstancias({ busetas, periodo, texto = 'Constancias para imprimir' }) {
   const [abierto, setAbierto] = useState(false);
   const [elegidas, setElegidas] = useState([]);
   const [generando, setGenerando] = useState(false);
@@ -51,7 +51,7 @@ export function ImprimirConstancias({ busetas, periodo }) {
         onClick={abrir}
         title="Los papelitos de cada día para pegar en las planillas"
       >
-        Constancias para imprimir
+        {texto}
       </button>
 
       <Dialogo abierto={abierto} titulo="Constancias para imprimir" alCerrar={() => setAbierto(false)}>

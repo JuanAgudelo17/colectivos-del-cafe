@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { CampoSeleccion } from '../../compartido/ui/Campos.jsx';
+import { SelectorFichas } from '../../compartido/ui/SelectorFichas.jsx';
 import { deCada100, pesos } from '../../compartido/utilidades/formato.js';
 import { useDatos } from '../../compartido/utilidades/useDatos.js';
 import { DescargarExcel } from '../producido/index.js';
 import { DesgloseCostos } from './DesgloseCostos.jsx';
 import { GraficaMeses } from './GraficaMeses.jsx';
-import { diasConRegistro, mesLargo, porDia, porcentaje, promedio } from './utilidades.js';
+import { diasConRegistro, mesLargo, pesosCorto, porDia, porcentaje, promedio } from './utilidades.js';
 import './rentabilidad.css';
 import { Esqueleto } from '../../compartido/ui/Avisos.jsx';
 
@@ -41,14 +42,15 @@ export function PaginaRentabilidad() {
           />
         )}
         {datos && (
-          <CampoSeleccion
+          <SelectorFichas
             etiqueta="Buseta"
             valor={busetaId}
             alCambiar={setBusetaId}
             vacio="Toda la flota"
             opciones={datos.busetas.map((b) => ({
               valor: b.id,
-              texto: `${b.numeroInterno} · ${b.placa}${b.activo ? '' : ' (desactivada)'}`,
+              texto: b.numeroInterno,
+              detalle: b.activo ? b.placa : 'desactivada',
             }))}
           />
         )}
@@ -65,16 +67,13 @@ export function PaginaRentabilidad() {
 
       {vista && vista.meses.length > 0 && (
         <>
-          {elegida && (
-            <p className="rentabilidad-buseta">
-              <strong>
-                {elegida.numeroInterno} · {elegida.placa}
-              </strong>{' '}
-              {elegida.conductor ?? 'Sin conductor'} · {elegida.tieneCupo ? 'Con cupo' : 'Paga arriendo'}
-            </p>
-          )}
-
-          <Indicadores total={vista.total} listaMeses={vista.meses} flota={!elegida} />
+          <Indicadores
+            total={vista.total}
+            listaMeses={vista.meses}
+            elegida={elegida}
+            anio={vigente.anio}
+            alVerFlota={() => setBusetaId(null)}
+          />
 
           {enCurso && (
             <p className="aviso rentabilidad-aviso">
@@ -103,37 +102,70 @@ export function PaginaRentabilidad() {
       {vigente && !elegida && vigente.flota.meses.length > 0 && (
         <section aria-labelledby="titulo-comparar" className="rentabilidad-comparar">
           <h2 id="titulo-comparar">Comparar busetas</h2>
-          <TablaBusetas busetas={vigente.busetas} alElegir={setBusetaId} />
+          <TablaBusetas
+            busetas={vigente.busetas}
+            alElegir={(id) => {
+              setBusetaId(id);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         </section>
       )}
     </>
   );
 }
 
-function Indicadores({ total, listaMeses, flota }) {
+function Indicadores({ total, listaMeses, elegida, anio, alVerFlota }) {
   const meses = listaMeses.length;
   const dias = diasConRegistro(listaMeses);
+  const margen = total.bruto > 0 ? Math.max(0, Math.min(100, (total.neto / total.bruto) * 100)) : 0;
   return (
-    <section className="rentabilidad-indicadores" aria-label="Totales del año">
-      <div className="rentabilidad-indicador rentabilidad-principal">
-        <span>{total.neto < 0 ? 'Pérdida' : 'Utilidad'} {flota ? 'de la flota' : 'de la buseta'}</span>
-        <strong>{pesos(total.neto)}</strong>
-        <small>
-          {meses} {meses === 1 ? 'mes con registro' : 'meses con registro'}
-        </small>
+    <section className="rent-indicadores" aria-label="Totales del año">
+      <div className={`rent-principal${total.neto < 0 ? ' rent-perdida' : ''}`}>
+        <div className="rent-principal-cabeza">
+          <span>
+            {elegida ? (
+              <>
+                <strong>
+                  {elegida.numeroInterno} · {elegida.placa}
+                </strong>{' '}
+                · {elegida.conductor ?? 'Sin conductor'} · {elegida.tieneCupo ? 'con cupo' : 'paga arriendo'}
+              </>
+            ) : (
+              `Toda la flota · ${anio}`
+            )}
+          </span>
+          {elegida && (
+            <button type="button" className="rent-ver-flota" onClick={alVerFlota}>
+              Ver toda la flota
+            </button>
+          )}
+        </div>
+        <div className="rent-principal-cuerpo">
+          <div>
+            <p className="rent-principal-titulo">{total.neto < 0 ? 'Pérdida del año' : 'Utilidad del año'}</p>
+            <p className="rent-principal-valor">{pesos(total.neto)}</p>
+            <p className="rent-principal-nota">
+              {meses} {meses === 1 ? 'mes con registro' : 'meses con registro'} · {pesos(promedio(total.neto, meses))} por mes
+            </p>
+          </div>
+          <div className="rent-margen">
+            <p>
+              <strong>{porcentaje(total.neto, total.bruto)}</strong> de margen
+            </p>
+            <span className="rent-margen-barra" aria-hidden="true">
+              <span style={{ width: `${margen}%` }} />
+            </span>
+            {total.bruto > 0 && <small>Quedan {deCada100(total.neto, total.bruto)} de cada $ 100 producidos</small>}
+          </div>
+        </div>
       </div>
-      <Dato texto="Producido" valor={pesos(total.bruto)} />
-      <Dato texto="Costos y descuentos" valor={pesos(total.costos)} />
-      <Dato
-        texto="Margen"
-        valor={porcentaje(total.neto, total.bruto)}
-        nota={total.bruto > 0 && `Quedan ${deCada100(total.neto, total.bruto)} de cada $ 100`}
-      />
-      <Dato texto="Promedio por mes" valor={pesos(promedio(total.neto, meses))} />
+      <Dato texto="Producido" valor={pesos(total.bruto)} nota={`${pesosCorto(promedio(total.bruto, meses) ?? 0)} por mes`} />
+      <Dato texto="Costos y descuentos" valor={pesos(total.costos)} nota={porcentaje(total.costos, total.bruto) + ' de lo producido'} />
       <Dato
         texto="Por día trabajado"
         valor={pesos(porDia(listaMeses, 'neto'))}
-        nota={`${dias} ${dias === 1 ? 'día' : 'días'}`}
+        nota={`${dias} ${dias === 1 ? 'día' : 'días'} trabajados`}
       />
     </section>
   );
@@ -141,7 +173,7 @@ function Indicadores({ total, listaMeses, flota }) {
 
 function Dato({ texto, valor, nota }) {
   return (
-    <div className="rentabilidad-indicador">
+    <div className="rent-dato">
       <span>{texto}</span>
       <strong>{valor}</strong>
       {nota && <small>{nota}</small>}
@@ -205,68 +237,66 @@ function TablaMeses({ meses, total }) {
   );
 }
 
-// Ranking de las busetas por utilidad del año. Tocar una la abre en detalle.
+// Ranking de las busetas por utilidad del año: la barra es la utilidad frente a
+// la mejor. Tocar una la abre en detalle.
 function TablaBusetas({ busetas, alElegir }) {
   const ordenadas = [...busetas].sort(
     (a, b) => (b.meses.length > 0) - (a.meses.length > 0) || b.total.neto - a.total.neto,
   );
+  const mejor = Math.max(1, ...ordenadas.map((b) => b.total.neto));
 
   return (
-    <div className="tabla-contenedor">
-      <table className="tabla rentabilidad-tabla">
-        <thead>
-          <tr>
-            <th>Buseta</th>
-            <th className="numero">Meses</th>
-            <th className="numero">Producido</th>
-            <th className="numero">Utilidad</th>
-            <th className="numero">Margen</th>
-            <th className="numero">Promedio mes</th>
-            <th className="numero">Por día</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ordenadas.map((b) => (
-            <tr key={b.id}>
-              <td>
-                <button type="button" className="boton-enlace rentabilidad-elegir" onClick={() => alElegir(b.id)}>
-                  <strong>{b.numeroInterno}</strong> · {b.placa}
-                </button>
-                <small className="rentabilidad-conductor">
+    <ol className="rent-ranking">
+      {ordenadas.map((b, i) => {
+        const sinDatos = b.meses.length === 0;
+        return (
+          <li key={b.id} className={sinDatos ? 'rent-ranking-vacia' : undefined}>
+            <button type="button" className="rent-ranking-fila" onClick={() => alElegir(b.id)}>
+              <span className="rent-ranking-puesto">{sinDatos ? '—' : i + 1}</span>
+              <span className="rent-ranking-buseta">
+                <strong>{b.numeroInterno}</strong> {b.placa}
+                <small>
                   {b.conductor ?? 'Sin conductor'}
                   {b.tieneCupo ? '' : ' · paga arriendo'}
                 </small>
-              </td>
-              {b.meses.length === 0 ? (
-                <td colSpan={6} className="rentabilidad-sin-datos">
-                  Sin producido este año
-                </td>
+              </span>
+              {sinDatos ? (
+                <span className="rent-ranking-sin">Sin producido este año</span>
               ) : (
                 <>
-                  <td className="numero" data-etiqueta="Meses">
-                    {b.meses.length}
-                  </td>
-                  <td className="numero" data-etiqueta="Producido">
-                    {pesos(b.total.bruto)}
-                  </td>
-                  <td className="numero" data-etiqueta="Utilidad">
-                    <strong>{pesos(b.total.neto)}</strong>
-                  </td>
-                  <td className="numero" data-etiqueta="Margen">
-                    {porcentaje(b.total.neto, b.total.bruto)}
-                  </td>
-                  <td className="numero" data-etiqueta="Promedio mes">
-                    {pesos(promedio(b.total.neto, b.meses.length))}
-                  </td>
-                  <td className="numero" data-etiqueta="Por día">
-                    {pesos(porDia(b.meses, 'neto'))}
-                  </td>
+                  <span className="rent-ranking-utilidad">
+                    <span className="rent-ranking-cifra">
+                      <strong className={b.total.neto < 0 ? 'rent-negativo' : undefined}>{pesos(b.total.neto)}</strong>
+                      <em>{porcentaje(b.total.neto, b.total.bruto)}</em>
+                    </span>
+                    <span className="rent-ranking-barra" aria-hidden="true">
+                      <span style={{ width: `${Math.max(0, (b.total.neto / mejor) * 100)}%` }} />
+                    </span>
+                  </span>
+                  <dl className="rent-ranking-datos">
+                    <div>
+                      <dt>Producido</dt>
+                      <dd>{pesos(b.total.bruto)}</dd>
+                    </div>
+                    <div>
+                      <dt>Promedio mes</dt>
+                      <dd>{pesos(promedio(b.total.neto, b.meses.length))}</dd>
+                    </div>
+                    <div>
+                      <dt>Por día</dt>
+                      <dd>{pesos(porDia(b.meses, 'neto'))}</dd>
+                    </div>
+                    <div>
+                      <dt>Meses</dt>
+                      <dd>{b.meses.length}</dd>
+                    </div>
+                  </dl>
                 </>
               )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

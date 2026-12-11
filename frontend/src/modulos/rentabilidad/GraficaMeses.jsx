@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { pesos } from '../../compartido/utilidades/formato.js';
-import { mesCorto, mesLargo, porcentaje } from './utilidades.js';
+import { mesCorto, mesLargo, pesosCorto, porcentaje } from './utilidades.js';
 import './rentabilidad.css';
 
 // El detalle se abre centrado sobre la barra, pero pegado al borde en los
@@ -16,7 +16,10 @@ function posicionDetalle(centro) {
 export function GraficaMeses({ meses, ultimoMes }) {
   const [activo, setActivo] = useState(null);
   const delMes = new Map(meses.map((m) => [m.mes, m]));
-  const columnas = Array.from({ length: ultimoMes }, (_, i) => i + 1);
+  // Desde el primer mes con datos (al menos 6 columnas): con pocos meses las
+  // barras no quedan perdidas entre meses vacíos.
+  const primero = Math.max(1, Math.min(meses[0]?.mes ?? 1, ultimoMes - 5));
+  const columnas = Array.from({ length: ultimoMes - primero + 1 }, (_, i) => primero + i);
 
   const maximo = Math.max(0, ...meses.map((m) => m.neto));
   const minimo = Math.min(0, ...meses.map((m) => m.neto));
@@ -64,6 +67,15 @@ export function GraficaMeses({ meses, ultimoMes }) {
                   }
                 />
               )}
+              {m && (
+                <span
+                  className="grafica-valor"
+                  style={{ bottom: `calc(${100 - arriba + (m.neto < 0 ? 0 : alto)}% + 4px)` }}
+                  aria-hidden="true"
+                >
+                  {pesosCorto(m.neto)}
+                </span>
+              )}
               <span className={`grafica-mes${m ? '' : ' grafica-sin-datos'}`}>{mesCorto(mes)}</span>
             </button>
           );
@@ -72,7 +84,7 @@ export function GraficaMeses({ meses, ultimoMes }) {
         {activo && (
           <div
             className="grafica-detalle"
-            style={posicionDetalle((activo - 0.5) / columnas.length)}
+            style={posicionDetalle((activo - primero + 0.5) / columnas.length)}
             role="status"
           >
             <strong>
